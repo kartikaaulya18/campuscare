@@ -1,0 +1,246 @@
+
+import { sql } from "../../../../../lib/db";
+import { getSession } from "../../../../../lib/auth";
+
+// UPDATE STATUS OLEH ADMIN
+export async function PATCH(request, { params }) {
+  try {
+    const session = await getSession();
+
+    if (!session || session.role !== "admin") {
+      return Response.json(
+        { message: "Akses ditolak. Khusus admin." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+    const pengaduanId = Number(id);
+
+    if (!Number.isInteger(pengaduanId) || pengaduanId <= 0) {
+      return Response.json(
+        { message: "ID pengaduan tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const { status, keterangan } = await request.json();
+
+    if (!["Diproses", "Selesai"].includes(status)) {
+      return Response.json(
+        { message: "Status pengaduan tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    if (typeof keterangan !== "string" || !keterangan.trim()) {
+      return Response.json(
+        { message: "Keterangan penanganan wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    if (keterangan.trim().length > 1000) {
+      return Response.json(
+        { message: "Keterangan maksimal 1000 karakter." },
+        { status: 400 }
+      );
+    }
+
+    const result = await sql`
+      WITH updated AS (
+        UPDATE pengaduan
+        SET
+          status = ${status},
+          updated_at = NOW()
+        WHERE id = ${pengaduanId}
+          AND (
+            (${status} = 'Diproses' AND pengaduan.status = 'Baru')
+            OR
+            (${status} = 'Selesai' AND pengaduan.status = 'Diproses')
+          )
+        RETURNING id, status
+      )
+      INSERT INTO riwayat_pengaduan (
+        pengaduan_id,
+        admin_id,
+        status,
+        keterangan
+      )
+      SELECT
+        id,
+        ${session.userId},
+        status,
+        ${keterangan.trim()}
+      FROM updated
+      RETURNING *
+    `;
+
+    if (result.length === 0) {
+      return Response.json(
+        {
+          message:
+            "Pengaduan tidak ditemukan atau status tidak sesuai urutan.",
+        },
+        { status: 400 }
+      );
+    }
+
+    return Response.json({
+      success: true,
+      message: "Status pengaduan berhasil diperbarui.",
+      data: result[0],
+    });
+  } catch (error) {
+    console.error("Update pengaduan error:", error);
+
+    return Response.json(
+      { message: "Terjadi kesalahan saat memperbarui pengaduan." },
+      { status: 500 }
+    );
+  }
+}
+
+// EDIT PENGADUAN OLEH MAHASISWA
+export async function PUT(request, { params }) {
+  try {
+    const session = await getSession();
+
+    if (!session || session.role !== "mahasiswa") {
+      return Response.json(
+        { message: "Akses ditolak. Khusus mahasiswa." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+    const pengaduanId = Number(id);
+
+    if (!Number.isInteger(pengaduanId) || pengaduanId <= 0) {
+      return Response.json(
+        { message: "ID pengaduan tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const { ruanganId, kategoriId, judul, deskripsi } =
+      await request.json();
+
+    const roomId = Number(ruanganId);
+    const categoryId = Number(kategoriId);
+
+    if (
+      !Number.isInteger(roomId) ||
+      roomId <= 0 ||
+      !Number.isInteger(categoryId) ||
+      categoryId <= 0 ||
+      typeof judul !== "string" ||
+      !judul.trim() ||
+      typeof deskripsi !== "string" ||
+      !deskripsi.trim()
+    ) {
+      return Response.json(
+        { message: "Semua kolom wajib diisi dengan benar." },
+        { status: 400 }
+      );
+    }
+
+    if (judul.trim().length > 150 || deskripsi.trim().length > 2000) {
+      return Response.json(
+        { message: "Judul atau deskripsi terlalu panjang." },
+        { status: 400 }
+      );
+    }
+
+    const result = await sql`
+      UPDATE pengaduan
+      SET
+        ruangan_id = ${roomId},
+        kategori_id = ${categoryId},
+        judul = ${judul.trim()},
+        deskripsi = ${deskripsi.trim()},
+        updated_at = NOW()
+      WHERE id = ${pengaduanId}
+        AND user_id = ${session.userId}
+        AND status = 'Baru'
+      RETURNING *
+    `;
+
+    if (result.length === 0) {
+      return Response.json(
+        {
+          message:
+            "Pengaduan tidak ditemukan atau sudah tidak bisa diedit.",
+        },
+        { status: 400 }
+      );
+    }
+
+    return Response.json({
+      success: true,
+      message: "Pengaduan berhasil diperbarui.",
+      data: result[0],
+    });
+  } catch (error) {
+    console.error("Edit pengaduan error:", error);
+
+    return Response.json(
+      { message: "Terjadi kesalahan saat mengedit pengaduan." },
+      { status: 500 }
+    );
+  }
+}
+
+// HAPUS PENGADUAN OLEH MAHASISWA
+export async function DELETE(request, { params }) {
+  try {
+    const session = await getSession();
+
+    if (!session || session.role !== "mahasiswa") {
+      return Response.json(
+        { message: "Akses ditolak. Khusus mahasiswa." },
+        { status: 401 }
+      );
+    }
+
+    const { id } = await params;
+    const pengaduanId = Number(id);
+
+    if (!Number.isInteger(pengaduanId) || pengaduanId <= 0) {
+      return Response.json(
+        { message: "ID pengaduan tidak valid." },
+        { status: 400 }
+      );
+    }
+
+    const result = await sql`
+      DELETE FROM pengaduan
+      WHERE id = ${pengaduanId}
+        AND user_id = ${session.userId}
+        AND status = 'Baru'
+      RETURNING id
+    `;
+
+    if (result.length === 0) {
+      return Response.json(
+        {
+          message:
+            "Pengaduan tidak ditemukan atau sudah tidak bisa dihapus.",
+        },
+        { status: 400 }
+      );
+    }
+
+    return Response.json({
+      success: true,
+      message: "Pengaduan berhasil dihapus.",
+    });
+  } catch (error) {
+    console.error("Hapus pengaduan error:", error);
+
+    return Response.json(
+      { message: "Terjadi kesalahan saat menghapus pengaduan." },
+      { status: 500 }
+    );
+  }
+}
