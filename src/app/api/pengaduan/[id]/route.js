@@ -59,20 +59,41 @@ export async function PATCH(request, { params }) {
             OR
             (${status} = 'Selesai' AND pengaduan.status = 'Diproses')
           )
-        RETURNING id, status
+        RETURNING id, user_id, judul, status
+      ),
+      inserted_history AS (
+        INSERT INTO riwayat_pengaduan (
+          pengaduan_id,
+          admin_id,
+          status,
+          keterangan
+        )
+        SELECT
+          id,
+          ${session.userId},
+          status,
+          ${keterangan.trim()}
+        FROM updated
+        RETURNING pengaduan_id, status
       )
-      INSERT INTO riwayat_pengaduan (
+      INSERT INTO notifikasi (
+        user_id,
         pengaduan_id,
-        admin_id,
-        status,
-        keterangan
+        judul,
+        pesan
       )
       SELECT
-        id,
-        ${session.userId},
-        status,
+        updated.user_id,
+        updated.id,
+        CASE
+          WHEN updated.status = 'Diproses'
+            THEN 'Pengaduan Sedang Diproses'
+          ELSE 'Pengaduan Selesai Ditangani'
+        END,
         ${keterangan.trim()}
       FROM updated
+      INNER JOIN inserted_history
+        ON inserted_history.pengaduan_id = updated.id
       RETURNING *
     `;
 

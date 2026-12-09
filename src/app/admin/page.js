@@ -95,6 +95,51 @@ export default async function AdminDashboard({ searchParams }) {
     );
   });
 
+  // Pagination pengaduan
+  const perHalaman = 2;
+  const totalHalaman = Math.max(
+    1,
+    Math.ceil(pengaduanTampil.length / perHalaman)
+  );
+
+  const halamanDiminta = Number(params?.page) || 1;
+  const halamanAktif = Math.min(
+    Math.max(halamanDiminta, 1),
+    totalHalaman
+  );
+
+  const awal = (halamanAktif - 1) * perHalaman;
+
+  const pengaduanPerHalaman = pengaduanTampil.slice(
+    awal,
+    awal + perHalaman
+  );
+
+  // Mempertahankan filter saat pindah halaman
+  const queryFilter = new URLSearchParams();
+
+  if (filterStatus !== "Semua") {
+    queryFilter.set("status", filterStatus);
+  }
+
+  if (filterPrioritas !== "Semua") {
+    queryFilter.set("prioritas", filterPrioritas);
+  }
+
+  if (filterGedung !== "Semua") {
+    queryFilter.set("gedung", filterGedung);
+  }
+
+  if (filterKategori !== "Semua") {
+    queryFilter.set("kategori", filterKategori);
+  }
+
+  const queryString = queryFilter.toString();
+
+  function linkHalaman(halaman) {
+    return `/admin?${queryString ? `${queryString}&` : ""}page=${halaman}#pengelolaan-pengaduan`;
+  }
+
   const totalPengaduan = pengaduan.length;
 
   const belumDitangani = pengaduan.filter(
@@ -133,12 +178,15 @@ export default async function AdminDashboard({ searchParams }) {
     if (status === "Baru") {
       return "bg-blue-50 text-blue-700 ring-1 ring-blue-200";
     }
+
     if (status === "Diproses") {
       return "bg-amber-50 text-amber-700 ring-1 ring-amber-200";
     }
+
     if (status === "Selesai") {
       return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
     }
+
     return "bg-slate-100 text-slate-700";
   }
 
@@ -146,12 +194,15 @@ export default async function AdminDashboard({ searchParams }) {
     if (prioritas === "Tinggi") {
       return "bg-red-50 text-red-700 ring-1 ring-red-200";
     }
+
     if (prioritas === "Sedang") {
       return "bg-amber-50 text-amber-700 ring-1 ring-amber-200";
     }
+
     if (prioritas === "Rendah") {
       return "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200";
     }
+
     return "bg-slate-100 text-slate-700";
   }
 
@@ -222,15 +273,19 @@ export default async function AdminDashboard({ searchParams }) {
             <p className="mb-2 text-sm font-medium text-blue-200">
               CAMPUSCARE / ADMINISTRATOR
             </p>
+
             <h1 className="text-2xl font-bold sm:text-3xl">
               Selamat datang, {user.nama}!
             </h1>
+
             <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
               Pantau laporan kerusakan dan kelola fasilitas kampus
               melalui satu dashboard.
             </p>
           </div>
+
           <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
+
           <div className="pointer-events-none absolute -bottom-28 right-28 h-64 w-64 rounded-full border-[35px] border-white/5" />
         </section>
 
@@ -240,6 +295,7 @@ export default async function AdminDashboard({ searchParams }) {
             <h2 className="text-lg font-bold text-slate-800">
               Ringkasan Pengaduan
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Informasi terbaru mengenai laporan fasilitas kampus.
             </p>
@@ -255,15 +311,18 @@ export default async function AdminDashboard({ searchParams }) {
                   <p className="text-sm font-medium text-slate-500">
                     {item.label}
                   </p>
+
                   <div
                     className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl font-bold ${item.warna}`}
                   >
                     {item.icon}
                   </div>
                 </div>
+
                 <h3 className="mt-5 text-3xl font-bold text-slate-900">
                   {item.jumlah}
                 </h3>
+
                 <p className="mt-1 text-xs text-slate-400">
                   {item.keterangan}
                 </p>
@@ -278,6 +337,7 @@ export default async function AdminDashboard({ searchParams }) {
             <h2 className="text-lg font-bold text-slate-800">
               Monitoring Prioritas Kerusakan
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Pantau tingkat urgensi laporan kerusakan fasilitas kampus.
             </p>
@@ -288,9 +348,11 @@ export default async function AdminDashboard({ searchParams }) {
               <p className="text-sm font-medium text-slate-500">
                 Prioritas Tinggi
               </p>
+
               <h3 className="mt-3 text-3xl font-bold text-red-600">
                 {prioritasTinggi}
               </h3>
+
               <p className="mt-1 text-xs text-slate-400">
                 Membutuhkan penanganan segera
               </p>
@@ -300,9 +362,11 @@ export default async function AdminDashboard({ searchParams }) {
               <p className="text-sm font-medium text-slate-500">
                 Prioritas Sedang
               </p>
+
               <h3 className="mt-3 text-3xl font-bold text-amber-600">
                 {prioritasSedang}
               </h3>
+
               <p className="mt-1 text-xs text-slate-400">
                 Mengganggu aktivitas kampus
               </p>
@@ -312,9 +376,11 @@ export default async function AdminDashboard({ searchParams }) {
               <p className="text-sm font-medium text-slate-500">
                 Prioritas Rendah
               </p>
+
               <h3 className="mt-3 text-3xl font-bold text-emerald-600">
                 {prioritasRendah}
               </h3>
+
               <p className="mt-1 text-xs text-slate-400">
                 Kerusakan ringan
               </p>
@@ -328,9 +394,11 @@ export default async function AdminDashboard({ searchParams }) {
             <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
               Pengaturan Sistem
             </p>
+
             <h2 className="mt-1 text-lg font-bold text-slate-800">
               Data Master
             </h2>
+
             <p className="mt-1 text-sm text-slate-500">
               Kelola data dasar yang digunakan dalam pengaduan fasilitas.
             </p>
@@ -347,13 +415,16 @@ export default async function AdminDashboard({ searchParams }) {
                   <span className="text-xs font-bold tracking-wider text-blue-700">
                     {menu.nomor}
                   </span>
+
                   <span className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-700">
                     →
                   </span>
                 </div>
+
                 <h3 className="mt-5 font-semibold text-slate-800">
                   {menu.judul}
                 </h3>
+
                 <p className="mt-2 text-sm leading-5 text-slate-500">
                   {menu.deskripsi}
                 </p>
@@ -362,20 +433,52 @@ export default async function AdminDashboard({ searchParams }) {
           </div>
         </section>
 
+        {/* Evaluasi Pelayanan */}
+        <section className="mb-9 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+                Evaluasi Layanan
+              </p>
+
+              <h2 className="mt-1 text-lg font-bold text-slate-800">
+                Evaluasi & Penilaian
+              </h2>
+
+              <p className="mt-1 text-sm text-slate-500">
+                Lihat penilaian dan masukan mahasiswa terhadap pelayanan pengaduan.
+              </p>
+            </div>
+
+            <Link
+              href="/admin/penilaian"
+              className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
+            >
+              Lihat Penilaian
+            </Link>
+          </div>
+        </section>
+
         {/* Daftar Pengaduan */}
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <section
+          id="pengelolaan-pengaduan"
+          className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7"
+        >
           <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
                 Manajemen Laporan
               </p>
+
               <h2 className="mt-1 text-lg font-bold text-slate-800">
                 Pengelolaan Pengaduan
               </h2>
+
               <p className="mt-1 text-sm text-slate-500">
                 Daftar laporan kerusakan fasilitas dari mahasiswa.
               </p>
             </div>
+
             <span className="w-fit rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
               {totalPengaduan} Laporan
             </span>
@@ -391,6 +494,7 @@ export default async function AdminDashboard({ searchParams }) {
               <h3 className="font-semibold text-slate-800">
                 Filter Pengaduan
               </h3>
+
               <p className="mt-1 text-xs text-slate-500">
                 Pilih kriteria untuk menyaring daftar laporan.
               </p>
@@ -404,6 +508,7 @@ export default async function AdminDashboard({ searchParams }) {
                 >
                   Status
                 </label>
+
                 <select
                   id="status"
                   name="status"
@@ -424,6 +529,7 @@ export default async function AdminDashboard({ searchParams }) {
                 >
                   Prioritas
                 </label>
+
                 <select
                   id="prioritas"
                   name="prioritas"
@@ -444,6 +550,7 @@ export default async function AdminDashboard({ searchParams }) {
                 >
                   Gedung
                 </label>
+
                 <select
                   id="gedung"
                   name="gedung"
@@ -451,6 +558,7 @@ export default async function AdminDashboard({ searchParams }) {
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Gedung</option>
+
                   {daftarGedung.map((gedung) => (
                     <option key={gedung} value={gedung}>
                       {gedung}
@@ -466,6 +574,7 @@ export default async function AdminDashboard({ searchParams }) {
                 >
                   Kategori Kerusakan
                 </label>
+
                 <select
                   id="kategori"
                   name="kategori"
@@ -473,6 +582,7 @@ export default async function AdminDashboard({ searchParams }) {
                   className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Kategori</option>
+
                   {daftarKategori.map((kategori) => (
                     <option key={kategori} value={kategori}>
                       {kategori}
@@ -502,7 +612,11 @@ export default async function AdminDashboard({ searchParams }) {
           {/* Hasil Pengaduan */}
           <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-slate-600">
-              Menampilkan {pengaduanTampil.length} dari {totalPengaduan} laporan
+              Menampilkan{" "}
+              {pengaduanTampil.length === 0 ? 0 : awal + 1}
+              {"–"}
+              {Math.min(awal + perHalaman, pengaduanTampil.length)}
+              {" "}dari {pengaduanTampil.length} laporan
             </p>
           </div>
 
@@ -511,9 +625,11 @@ export default async function AdminDashboard({ searchParams }) {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-2xl text-blue-700">
                 ▤
               </div>
+
               <p className="mt-4 font-semibold text-slate-700">
                 Belum ada pengaduan masuk
               </p>
+
               <p className="mt-1 text-sm text-slate-500">
                 Laporan mahasiswa akan muncul di bagian ini.
               </p>
@@ -523,16 +639,18 @@ export default async function AdminDashboard({ searchParams }) {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-2xl text-amber-600">
                 ⌕
               </div>
+
               <p className="mt-4 font-semibold text-slate-700">
                 Tidak ada laporan yang sesuai
               </p>
+
               <p className="mt-1 text-sm text-slate-500">
                 Coba ubah kriteria filter atau tekan Reset Filter.
               </p>
             </div>
           ) : (
             <div className="mt-5 space-y-4">
-              {pengaduanTampil.map((item) => (
+              {pengaduanPerHalaman.map((item) => (
                 <article
                   key={item.id}
                   className="rounded-xl border border-slate-200 p-5 transition hover:border-blue-200 hover:shadow-sm sm:p-6"
@@ -572,6 +690,7 @@ export default async function AdminDashboard({ searchParams }) {
                       <p className="text-xs text-slate-400">
                         Nama Pelapor
                       </p>
+
                       <p className="mt-1 font-medium text-slate-700">
                         {item.nama_mahasiswa}
                       </p>
@@ -581,6 +700,7 @@ export default async function AdminDashboard({ searchParams }) {
                       <p className="text-xs text-slate-400">
                         Kategori
                       </p>
+
                       <p className="mt-1 font-medium text-slate-700">
                         {item.nama_kategori}
                       </p>
@@ -590,6 +710,7 @@ export default async function AdminDashboard({ searchParams }) {
                       <p className="text-xs text-slate-400">
                         Tanggal Laporan
                       </p>
+
                       <p className="mt-1 font-medium text-slate-700">
                         {formatTanggal(item.created_at)}
                       </p>
@@ -600,6 +721,7 @@ export default async function AdminDashboard({ searchParams }) {
                     <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                       Deskripsi Kerusakan
                     </p>
+
                     <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
                       {item.deskripsi}
                     </p>
@@ -615,6 +737,47 @@ export default async function AdminDashboard({ searchParams }) {
               ))}
             </div>
           )}
+
+          {/* Tombol Pagination */}
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row">
+            <p className="text-sm text-slate-500">
+              Halaman {halamanAktif} dari {totalHalaman}
+            </p>
+
+            <div className="flex items-center gap-3">
+              <Link
+                href={linkHalaman(Math.max(halamanAktif - 1, 1))}
+                scroll={false}
+                aria-disabled={halamanAktif === 1}
+                className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                  halamanAktif === 1
+                    ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                }`}
+              >
+                ← Sebelumnya
+              </Link>
+
+              <span className="text-sm font-semibold text-slate-700">
+                {halamanAktif} / {totalHalaman}
+              </span>
+
+              <Link
+                href={linkHalaman(
+                  Math.min(halamanAktif + 1, totalHalaman)
+                )}
+                scroll={false}
+                aria-disabled={halamanAktif === totalHalaman}
+                className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                  halamanAktif === totalHalaman
+                    ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
+                    : "border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                }`}
+              >
+                Selanjutnya →
+              </Link>
+            </div>
+          </div>
         </section>
       </div>
 
@@ -625,11 +788,13 @@ export default async function AdminDashboard({ searchParams }) {
             <h2 className="text-2xl font-extrabold text-white">
               Campus<span className="text-cyan-400">Care</span>
             </h2>
+
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-400">
               Platform monitoring dan evaluasi pemeliharaan fasilitas kampus.
               Bantu memastikan setiap laporan kerusakan tercatat dan
               mendapatkan penanganan yang tepat.
             </p>
+
             <span className="mt-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300">
               Administrator Portal
             </span>
@@ -637,25 +802,35 @@ export default async function AdminDashboard({ searchParams }) {
 
           <div>
             <h3 className="font-bold text-white">Manajemen Sistem</h3>
+
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <Link href="/admin" className="transition hover:text-cyan-300">
                   Dashboard Admin
                 </Link>
               </li>
+
               <li>
                 <Link href="/admin/gedung" className="transition hover:text-cyan-300">
                   Data Gedung
                 </Link>
               </li>
+
               <li>
                 <Link href="/admin/ruangan" className="transition hover:text-cyan-300">
                   Data Ruangan
                 </Link>
               </li>
+
               <li>
                 <Link href="/admin/kategori" className="transition hover:text-cyan-300">
                   Kategori Kerusakan
+                </Link>
+              </li>
+
+              <li>
+                <Link href="/admin/penilaian" className="transition hover:text-cyan-300">
+                  Evaluasi & Penilaian
                 </Link>
               </li>
             </ul>
@@ -663,6 +838,7 @@ export default async function AdminDashboard({ searchParams }) {
 
           <div>
             <h3 className="font-bold text-white">Panduan & Bantuan</h3>
+
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <Link
@@ -672,6 +848,7 @@ export default async function AdminDashboard({ searchParams }) {
                   Panduan Pengaduan
                 </Link>
               </li>
+
               <li>
                 <Link
                   href="/admin/panduan-data-master"

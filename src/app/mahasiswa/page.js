@@ -46,7 +46,7 @@ function nomorTahap(status) {
   return 1;
 }
 
-export default async function MahasiswaDashboard() {
+export default async function MahasiswaDashboard({ searchParams }) {
   const session = await getSession();
 
   if (!session || session.role !== "mahasiswa") {
@@ -78,17 +78,6 @@ export default async function MahasiswaDashboard() {
     ORDER BY p.created_at DESC
   `;
 
-  const riwayat = await sql`
-    SELECT
-      rp.*,
-      u.nama AS nama_admin
-    FROM riwayat_pengaduan rp
-    JOIN pengaduan p ON rp.pengaduan_id = p.id
-    LEFT JOIN users u ON rp.admin_id = u.id
-    WHERE p.user_id = ${session.userId}
-    ORDER BY rp.created_at ASC
-  `;
-
   const totalPengaduan = pengaduan.length;
   const totalBaru = pengaduan.filter((p) => p.status === "Baru").length;
   const totalDiproses = pengaduan.filter(
@@ -97,6 +86,26 @@ export default async function MahasiswaDashboard() {
   const totalSelesai = pengaduan.filter(
     (p) => p.status === "Selesai"
   ).length;
+
+  // Pagination
+  const params = await searchParams;
+  const perHalaman = 5;
+  const totalHalaman = Math.max(
+    1,
+    Math.ceil(pengaduan.length / perHalaman)
+  );
+
+  const halamanDiminta = Number(params?.page) || 1;
+  const halamanAktif = Math.min(
+    Math.max(halamanDiminta, 1),
+    totalHalaman
+  );
+
+  const awal = (halamanAktif - 1) * perHalaman;
+  const pengaduanDitampilkan = pengaduan.slice(
+    awal,
+    awal + perHalaman
+  );
 
   const statistik = [
     {
@@ -452,182 +461,220 @@ export default async function MahasiswaDashboard() {
             </p>
           </div>
 
-          {pengaduan.length === 0 ? (
-            <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
-              <div className="text-4xl">📭</div>
-              <h3 className="mt-3 font-bold text-slate-800">
-                Belum Ada Riwayat Pengaduan
-              </h3>
-              <p className="mt-2 text-sm text-slate-500">
-                Pengaduan yang kamu buat akan ditampilkan di bagian ini.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-5">
-              {pengaduan.map((item) => {
-                const riwayatItem = riwayat.filter(
-                  (r) => r.pengaduan_id === item.id
-                );
+          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            {pengaduan.length === 0 ? (
+              <div className="px-6 py-12 text-center">
+                <div className="text-4xl">📭</div>
+                <h3 className="mt-3 font-bold text-slate-800">
+                  Belum Ada Riwayat Pengaduan
+                </h3>
+                <p className="mt-2 text-sm text-slate-500">
+                  Pengaduan yang kamu buat akan ditampilkan di bagian ini.
+                </p>
+              </div>
+            ) : (
+              <>
+                <div className="overflow-x-auto">
+                  <table className="w-full min-w-[950px] text-left">
+                    <thead className="bg-slate-50 text-xs uppercase tracking-wider text-slate-500">
+                      <tr>
+                        <th className="px-5 py-4 font-semibold">Tanggal</th>
+                        <th className="px-5 py-4 font-semibold">Pengaduan</th>
+                        <th className="px-5 py-4 font-semibold">Lokasi</th>
+                        <th className="px-5 py-4 font-semibold">Prioritas</th>
+                        <th className="px-5 py-4 font-semibold">Status</th>
+                        <th className="px-5 py-4 text-center font-semibold">
+                          Aksi
+                        </th>
+                      </tr>
+                    </thead>
 
-                return (
-                  <div
-                    key={item.id}
-                    className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
-                  >
-                    <div className="p-6">
-                      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-lg bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+                    <tbody className="divide-y divide-slate-100">
+                      {pengaduanDitampilkan.map((item) => (
+                        <tr
+                          key={item.id}
+                          className="transition hover:bg-slate-50"
+                        >
+                          <td className="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
+                            {formatTanggal(item.created_at)}
+                          </td>
+
+                          <td className="px-5 py-4">
+                            <p className="font-semibold text-slate-800">
+                              {item.judul}
+                            </p>
+                            <p className="mt-1 text-xs text-slate-400">
                               {item.nama_kategori}
-                            </span>
+                            </p>
+                          </td>
 
+                          <td className="px-5 py-4 text-sm text-slate-600">
+                            {item.nama_ruangan}, {item.nama_gedung}
+                          </td>
+
+                          <td className="px-5 py-4">
                             <span
-                              className={`rounded-full px-3 py-1 text-xs font-bold ${warnaPrioritas(
+                              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${warnaPrioritas(
                                 item.prioritas
                               )}`}
                             >
-                              Prioritas: {item.prioritas || "Sedang"}
+                              {item.prioritas || "Sedang"}
                             </span>
+                          </td>
 
-                            <span className="text-xs text-slate-400">
-                              {formatTanggal(item.created_at)}
-                            </span>
-                          </div>
-
-                          <h3 className="mt-3 text-lg font-bold text-slate-800">
-                            {item.judul}
-                          </h3>
-
-                          <p className="mt-2 text-sm text-slate-500">
-                            {item.nama_ruangan}, {item.nama_gedung}
-                          </p>
-                        </div>
-
-                        <span
-                          className={`w-fit rounded-full px-4 py-2 text-xs font-bold ${warnaStatus(
-                            item.status
-                          )}`}
-                        >
-                          {item.status}
-                        </span>
-                      </div>
-
-                      <p className="mt-4 whitespace-pre-line text-sm leading-7 text-slate-600">
-                        {item.deskripsi}
-                      </p>
-
-                      {item.status === "Baru" && (
-                        <div className="mt-5">
-                          <ActionPengaduan id={item.id} status={item.status} />
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="border-t border-slate-100 bg-slate-50/70 px-6 py-5">
-                      <h4 className="mb-4 text-sm font-bold text-slate-700">
-                        Riwayat Penanganan
-                      </h4>
-
-                      {riwayatItem.length === 0 ? (
-                        <p className="text-sm text-slate-400">
-                          Belum ada pembaruan penanganan.
-                        </p>
-                      ) : (
-                        <div className="space-y-4">
-                          {riwayatItem.map((riwayatData) => (
-                            <div
-                              key={riwayatData.id}
-                              className="relative border-l-2 border-blue-200 pl-5"
+                          <td className="px-5 py-4">
+                            <span
+                              className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold ${warnaStatus(
+                                item.status
+                              )}`}
                             >
-                              <div className="absolute -left-[5px] top-1 h-2 w-2 rounded-full bg-blue-600" />
+                              {item.status}
+                            </span>
+                          </td>
 
-                              <div className="flex flex-wrap items-center gap-2">
-                                <span
-                                  className={`rounded-full px-3 py-1 text-xs font-bold ${warnaStatus(
-                                    riwayatData.status
-                                  )}`}
-                                >
-                                  {riwayatData.status}
-                                </span>
-                                <span className="text-xs text-slate-400">
-                                  {formatTanggal(riwayatData.created_at)}
-                                </span>
-                              </div>
+                          <td className="px-5 py-4">
+                            <div className="flex items-center justify-center gap-2 whitespace-nowrap">
+                              <Link
+                                href={`/mahasiswa/pengaduan/${item.id}`}
+                                className="rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
+                              >
+                                Lihat
+                              </Link>
 
-                              <p className="mt-2 text-sm leading-6 text-slate-600">
-                                {riwayatData.keterangan ||
-                                  "Tidak ada keterangan tambahan."}
-                              </p>
-
-                              {riwayatData.nama_admin && (
-                                <p className="mt-1 text-xs text-slate-400">
-                                  Oleh: {riwayatData.nama_admin}
-                                </p>
-                              )}
+                              <ActionPengaduan
+                                id={item.id}
+                                status={item.status}
+                              />
                             </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Pagination */}
+                <div className="flex flex-col items-center justify-between gap-4 border-t border-slate-100 px-5 py-4 sm:flex-row">
+                  <p className="text-sm text-slate-500">
+                    Menampilkan {awal + 1}–
+                    {Math.min(awal + perHalaman, pengaduan.length)} dari{" "}
+                    {pengaduan.length} pengaduan
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/mahasiswa?page=${halamanAktif - 1}#riwayat-pengaduan`}
+                      scroll={false}
+                      aria-disabled={halamanAktif === 1}
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium ${
+                        halamanAktif === 1
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
+                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      Sebelumnya
+                    </Link>
+
+                    {Array.from(
+                      { length: totalHalaman },
+                      (_, index) => index + 1
+                    ).map((nomor) => (
+                      <Link
+                        key={nomor}
+                        href={`/mahasiswa?page=${nomor}#riwayat-pengaduan`}
+                        scroll={false}
+                        className={`flex h-9 min-w-9 items-center justify-center rounded-lg border px-3 text-sm font-semibold ${
+                          halamanAktif === nomor
+                            ? "border-blue-600 bg-blue-600 text-white"
+                            : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                        }`}
+                      >
+                        {nomor}
+                      </Link>
+                    ))}
+
+                    <Link
+                      href={`/mahasiswa?page=${halamanAktif + 1}#riwayat-pengaduan`}
+                      scroll={false}
+                      aria-disabled={halamanAktif === totalHalaman}
+                      className={`rounded-lg border px-3 py-2 text-sm font-medium ${
+                        halamanAktif === totalHalaman
+                          ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
+                          : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                      }`}
+                    >
+                      Selanjutnya
+                    </Link>
                   </div>
-                );
-              })}
-            </div>
-          )}
+                </div>
+              </>
+            )}
+          </div>
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="mt-12 bg-slate-900 text-slate-300">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-2">
-          <div>
-            <h3 className="text-xl font-extrabold text-white">
-              Campus<span className="text-blue-400">Care</span>
-            </h3>
 
-            <p className="mt-3 max-w-md text-sm leading-6 text-slate-400">
-              Sistem informasi pengaduan dan pengelolaan kerusakan
-              fasilitas kampus untuk membantu menciptakan lingkungan
-              belajar yang nyaman.
-            </p>
+{/* Footer */}
+<footer className="mt-12 bg-slate-900 text-slate-300">
+  <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-2">
+    <div>
+      <h3 className="text-xl font-extrabold text-white">
+        Campus<span className="text-blue-400">Care</span>
+      </h3>
 
-            <span className="mt-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300">
-              Student Portal
-            </span>
-          </div>
+      <p className="mt-3 max-w-md text-sm leading-6 text-slate-400">
+        Sistem informasi pengaduan dan pengelolaan kerusakan
+        fasilitas kampus untuk membantu menciptakan lingkungan
+        belajar yang nyaman.
+      </p>
 
-          <div>
-            <h3 className="font-bold text-white">
-              Panduan & Bantuan
-            </h3>
+      <span className="mt-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300">
+        Student Portal
+      </span>
+    </div>
 
-            <ul className="mt-4 space-y-3 text-sm">
-              <li>
-                <Link
-                  href="/mahasiswa/panduan-pengaduan"
-                  className="transition hover:text-cyan-300"
-                >
-                  Cara Membuat Pengaduan
-                </Link>
-              </li>
+    <div>
+      <h3 className="font-bold text-white">
+        Panduan & Bantuan
+      </h3>
 
-              <li>
-                <Link
-                  href="/mahasiswa/panduan-status"
-                  className="transition hover:text-cyan-300"
-                >
-                  Melihat Status Laporan
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
+      <ul className="mt-4 space-y-3 text-sm">
+        <li>
+          <Link
+            href="/mahasiswa/panduan-pengaduan"
+            className="transition hover:text-cyan-300"
+          >
+            Cara Membuat Pengaduan
+          </Link>
+        </li>
 
-        <div className="border-t border-slate-800 px-5 py-5 text-center text-xs text-slate-500">
-          © {new Date().getFullYear()} CampusCare. All rights reserved.
-        </div>
-      </footer>
+        <li>
+          <Link
+            href="/mahasiswa/panduan-status"
+            className="transition hover:text-cyan-300"
+          >
+            Melihat Status Laporan
+          </Link>
+        </li>
+
+        <li>
+          <Link
+            href="/mahasiswa/penilaian"
+            className="inline-flex items-center gap-2 transition hover:text-cyan-300"
+          >
+            <span>Berikan Penilaian</span>
+            <span className="text-amber-400">★</span>
+          </Link>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div className="border-t border-slate-800 px-5 py-5 text-center text-xs text-slate-500">
+    © {new Date().getFullYear()} CampusCare. All rights reserved.
+  </div>
+</footer>
+
     </div>
   );
 }
