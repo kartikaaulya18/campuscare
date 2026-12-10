@@ -26,16 +26,19 @@ export default async function RuanganPage() {
 
   const user = users[0];
 
-  const ruangan = await sql`
-    SELECT
-      r.id,
-      r.nama_ruangan,
-      r.gedung_id,
-      g.nama_gedung
-    FROM ruangan r
-    JOIN gedung g ON r.gedung_id = g.id
-    ORDER BY r.id ASC
-  `;
+
+const ruangan = await sql`
+  SELECT
+    r.id,
+    r.nama_ruangan,
+    r.gedung_id,
+    r.status_ketersediaan,
+    g.nama_gedung
+  FROM ruangan r
+  JOIN gedung g ON r.gedung_id = g.id
+  ORDER BY r.id ASC
+`;
+
 
   const gedung = await sql`
     SELECT id, nama_gedung

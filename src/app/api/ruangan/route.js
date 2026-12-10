@@ -19,6 +19,7 @@ export async function GET() {
         r.id,
         r.nama_ruangan,
         r.gedung_id,
+        r.status_ketersediaan,
         g.nama_gedung
       FROM ruangan r
       JOIN gedung g ON r.gedung_id = g.id
@@ -37,6 +38,8 @@ export async function GET() {
       gedung,
     });
   } catch (error) {
+    console.error("Gagal mengambil data ruangan:", error);
+
     return Response.json(
       { message: "Gagal mengambil data ruangan." },
       { status: 500 }
@@ -76,18 +79,54 @@ export async function POST(request) {
       );
     }
 
+    // Simpan ruangan baru
+    // Status otomatis Tersedia dari default database
     const hasil = await sql`
       INSERT INTO ruangan (nama_ruangan, gedung_id)
       VALUES (${nama_ruangan.trim()}, ${gedung_id})
-      RETURNING id, nama_ruangan, gedung_id
+      RETURNING
+        id,
+        nama_ruangan,
+        gedung_id,
+        status_ketersediaan
+    `;
+
+    const ruanganBaru = hasil[0];
+
+    // Ambil nama gedung
+    const dataGedung = await sql`
+      SELECT nama_gedung
+      FROM gedung
+      WHERE id = ${ruanganBaru.gedung_id}
+      LIMIT 1
+    `;
+
+    const namaGedung = dataGedung[0]?.nama_gedung || "Gedung kampus";
+
+    // Buat pengumuman otomatis
+    await sql`
+      INSERT INTO pengumuman (
+        judul,
+        isi,
+        kategori,
+        sumber
+      )
+      VALUES (
+        ${"Ruangan Baru Ditambahkan"},
+        ${`Kampus telah menambahkan ruangan baru bernama ${ruanganBaru.nama_ruangan} di ${namaGedung}. Silakan cek informasi fasilitas kampus.`},
+        ${"Fasilitas"},
+        ${"Sistem"}
+      )
     `;
 
     return Response.json({
       success: true,
-      message: "Ruangan berhasil ditambahkan.",
-      ruangan: hasil[0],
+      message: "Ruangan berhasil ditambahkan dan pengumuman otomatis dibuat.",
+      ruangan: ruanganBaru,
     });
   } catch (error) {
+    console.error("Gagal menambahkan ruangan:", error);
+
     if (error.code === "23505") {
       return Response.json(
         { message: "Nama ruangan tersebut sudah ada di gedung yang dipilih." },

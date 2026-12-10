@@ -173,6 +173,73 @@ export async function PUT(request, { params }) {
       );
     }
 
+    // CEK STATUS DAN JADWAL PEMELIHARAAN
+    const lokasi = await sql`
+      SELECT
+        r.id,
+        r.nama_ruangan,
+        g.nama_gedung,
+
+        CASE
+          WHEN EXISTS (
+            SELECT 1
+            FROM pemeliharaan p
+            WHERE p.gedung_id = g.id
+              AND p.ruangan_id IS NULL
+              AND p.status != 'Selesai'
+              AND CURRENT_DATE BETWEEN p.tanggal_mulai AND p.tanggal_selesai
+          )
+          THEN 'Sedang Pemeliharaan'
+          ELSE g.status_ketersediaan
+        END AS status_gedung,
+
+        CASE
+          WHEN EXISTS (
+            SELECT 1
+            FROM pemeliharaan p
+            WHERE p.gedung_id = g.id
+              AND p.ruangan_id = r.id
+              AND p.status != 'Selesai'
+              AND CURRENT_DATE BETWEEN p.tanggal_mulai AND p.tanggal_selesai
+          )
+          THEN 'Sedang Pemeliharaan'
+          ELSE r.status_ketersediaan
+        END AS status_ruangan
+
+      FROM ruangan r
+      JOIN gedung g ON r.gedung_id = g.id
+      WHERE r.id = ${roomId}
+      LIMIT 1
+    `;
+
+    if (lokasi.length === 0) {
+      return Response.json(
+        { message: "Ruangan tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+
+    const dataLokasi = lokasi[0];
+
+    if (dataLokasi.status_gedung !== "Tersedia") {
+      return Response.json(
+        {
+          message: `${dataLokasi.nama_gedung} sedang ${dataLokasi.status_gedung.toLowerCase()}. Silakan pilih gedung lain.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    if (dataLokasi.status_ruangan !== "Tersedia") {
+      return Response.json(
+        {
+          message: `${dataLokasi.nama_ruangan} sedang ${dataLokasi.status_ruangan.toLowerCase()}. Silakan pilih ruangan lain.`,
+        },
+        { status: 400 }
+      );
+    }
+
+    // UPDATE PENGADUAN
     const result = await sql`
       UPDATE pengaduan
       SET

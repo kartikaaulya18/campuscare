@@ -13,8 +13,44 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
   const [deskripsi, setDeskripsi] = useState(data.deskripsi);
   const [loading, setLoading] = useState(false);
 
+  const ruanganTerpilih = ruangan.find(
+    (item) => String(item.id) === ruanganId
+  );
+
+  function tersedia(item) {
+    return (
+      item.status_gedung === "Tersedia" &&
+      item.status_ruangan === "Tersedia"
+    );
+  }
+
+  function alasanTidakTersedia(item) {
+    if (item.status_gedung !== "Tersedia") {
+      return `Gedung ${item.status_gedung}`;
+    }
+
+    if (item.status_ruangan !== "Tersedia") {
+      return `Ruangan ${item.status_ruangan}`;
+    }
+
+    return "";
+  }
+
+  const semuaLokasiTersedia = ruangan.some(tersedia);
+
+  const lokasiValid =
+    ruanganTerpilih && tersedia(ruanganTerpilih);
+
   async function handleSubmit(e) {
     e.preventDefault();
+
+    if (!lokasiValid) {
+      alert(
+        "Lokasi yang dipilih sedang tidak tersedia. Silakan pilih gedung dan ruangan lain."
+      );
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -48,19 +84,18 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:px-4";
 
   const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
-      {/* Judul */}
-      <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <div className="mb-5 sm:mb-6">
+        <p className="text-[11px] font-semibold uppercase tracking-wider text-blue-700 sm:text-xs">
           Layanan Mahasiswa / Pengaduan
         </p>
 
-        <h1 className="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+        <h1 className="mt-2 text-xl font-bold text-slate-900 sm:text-3xl">
           Edit Pengaduan
         </h1>
 
@@ -70,28 +105,26 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
         </p>
       </div>
 
-      {/* Informasi */}
-      <div className="mb-6 flex gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-bold text-amber-700">
+      <div className="mb-5 flex gap-3 rounded-xl border border-amber-100 bg-amber-50 p-3 sm:mb-6 sm:p-4">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-amber-100 font-bold text-amber-700 sm:h-9 sm:w-9">
           !
         </div>
 
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-amber-900">
             Periksa kembali perubahan
           </p>
 
-          <p className="mt-1 text-sm leading-5 text-amber-800">
+          <p className="mt-1 text-xs leading-5 text-amber-800 sm:text-sm">
             Pastikan lokasi dan detail kerusakan sudah benar sebelum
             menyimpan perubahan.
           </p>
         </div>
       </div>
 
-      {/* Form */}
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
-          <h2 className="font-bold text-slate-800">
+        <div className="border-b border-slate-100 px-4 py-4 sm:px-8 sm:py-5">
+          <h2 className="text-sm font-bold text-slate-800 sm:text-base">
             Formulir Edit Pengaduan
           </h2>
 
@@ -100,20 +133,20 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6 p-6 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-5 p-4 sm:space-y-6 sm:p-8">
           {/* Lokasi */}
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
                 01
               </span>
 
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-800">
                   Lokasi Kerusakan
                 </h3>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs leading-5 text-slate-400">
                   Perbarui lokasi fasilitas yang dilaporkan.
                 </p>
               </div>
@@ -131,12 +164,60 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
             >
               <option value="">Pilih gedung dan ruangan</option>
 
-              {ruangan.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama_gedung} - {item.nama_ruangan}
-                </option>
-              ))}
+              {ruangan.map((item) => {
+                const isTersedia = tersedia(item);
+                const isSelected = String(item.id) === ruanganId;
+
+                return (
+                  <option
+                    key={item.id}
+                    value={item.id}
+                    disabled={!isTersedia && !isSelected}
+                  >
+                    {item.nama_gedung} - {item.nama_ruangan}
+                    {!isTersedia
+                      ? ` (${alasanTidakTersedia(item)} - Lokasi lama)`
+                      : ""}
+                  </option>
+                );
+              })}
             </select>
+
+            {!lokasiValid && ruanganTerpilih && (
+              <p className="mt-3 break-words rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                Lokasi pengaduan sebelumnya sedang tidak tersedia (
+                {alasanTidakTersedia(ruanganTerpilih)}). Silakan pilih lokasi
+                lain yang tersedia sebelum menyimpan perubahan.
+              </p>
+            )}
+
+            {ruangan.length > 0 && (
+              <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 sm:p-4">
+                <p className="text-xs font-semibold text-slate-700">
+                  Keterangan lokasi:
+                </p>
+
+                <p className="text-xs leading-5 text-amber-700">
+                  Sedang Pemeliharaan: sementara tidak dapat dipilih.
+                </p>
+
+                <p className="text-xs leading-5 text-red-700">
+                  Tidak Dapat Digunakan: tidak dapat dipilih.
+                </p>
+              </div>
+            )}
+
+            {ruangan.length === 0 && (
+              <p className="mt-3 text-xs text-slate-500">
+                Belum ada data ruangan.
+              </p>
+            )}
+
+            {ruangan.length > 0 && !semuaLokasiTersedia && (
+              <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                Saat ini tidak ada gedung atau ruangan yang tersedia.
+              </p>
+            )}
           </div>
 
           <div className="border-t border-slate-100" />
@@ -144,16 +225,16 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
           {/* Detail Kerusakan */}
           <div>
             <div className="mb-4 flex items-center gap-3">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
                 02
               </span>
 
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-sm font-bold text-slate-800">
                   Detail Kerusakan
                 </h3>
 
-                <p className="text-xs text-slate-400">
+                <p className="text-xs leading-5 text-slate-400">
                   Perbarui informasi mengenai kerusakan fasilitas.
                 </p>
               </div>
@@ -232,7 +313,7 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
             <div className="flex flex-col gap-3 sm:flex-row">
               <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || !lokasiValid || !semuaLokasiTersedia}
                 className="w-full rounded-xl bg-blue-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"
               >
                 {loading ? "Menyimpan..." : "Simpan Perubahan"}
@@ -248,7 +329,7 @@ export default function FormEditPengaduan({ data, ruangan, kategori }) {
               </button>
             </div>
 
-            <p className="mt-3 text-center text-xs text-slate-400">
+            <p className="mt-3 text-center text-xs leading-5 text-slate-400">
               Pastikan informasi yang diperbarui sudah benar.
             </p>
           </div>

@@ -78,7 +78,7 @@ export default function FormPenilaian() {
 
   if (loading) {
     return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500 sm:p-10">
         Memuat data penilaian...
       </div>
     );
@@ -88,85 +88,99 @@ export default function FormPenilaian() {
   const sudahDinilai = data.filter((item) => item.rating);
 
   return (
-    <div className="space-y-8">
+    <div className="w-full min-w-0 space-y-7 sm:space-y-8">
       {pesan.error && (
-        <div className="rounded-xl bg-red-50 p-4 text-sm text-red-600">
+        <div className="break-words rounded-xl bg-red-50 p-3 text-sm text-red-600 sm:p-4">
           {pesan.error}
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-          <p className="text-sm text-blue-600">Belum Dinilai</p>
-          <p className="mt-2 text-3xl font-extrabold text-blue-800">
+      {/* Statistik */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-4">
+        <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 sm:p-5">
+          <p className="text-xs text-blue-600 sm:text-sm">
+            Belum Dinilai
+          </p>
+
+          <p className="mt-2 text-2xl font-extrabold text-blue-800 sm:text-3xl">
             {belumDinilai.length}
           </p>
         </div>
 
-        <div className="rounded-2xl border border-green-100 bg-green-50 p-5">
-          <p className="text-sm text-green-600">Sudah Dinilai</p>
-          <p className="mt-2 text-3xl font-extrabold text-green-800">
+        <div className="rounded-2xl border border-green-100 bg-green-50 p-4 sm:p-5">
+          <p className="text-xs text-green-600 sm:text-sm">
+            Sudah Dinilai
+          </p>
+
+          <p className="mt-2 text-2xl font-extrabold text-green-800 sm:text-3xl">
             {sudahDinilai.length}
           </p>
         </div>
       </div>
 
-      <section>
+      {/* Pengaduan yang Bisa Dinilai */}
+      <section className="min-w-0">
         <div className="mb-4">
           <h2 className="text-lg font-bold text-slate-900">
             Pengaduan yang Bisa Dinilai
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+
+          <p className="mt-1 text-sm leading-6 text-slate-500">
             Berikan penilaian setelah pengaduan kamu selesai ditangani.
           </p>
         </div>
 
         {belumDinilai.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center">
+          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center sm:p-8">
             <div className="text-4xl">⭐</div>
+
             <h3 className="mt-3 font-bold text-slate-800">
               Belum Ada Penilaian
             </h3>
-            <p className="mt-2 text-sm text-slate-500">
+
+            <p className="mt-2 text-sm leading-6 text-slate-500">
               {data.length === 0
                 ? "Pengaduan yang sudah selesai akan muncul di sini."
                 : "Semua pengaduan selesai kamu sudah dinilai. Terima kasih!"}
             </p>
           </div>
         ) : (
-          <div className="space-y-5">
+          <div className="space-y-4 sm:space-y-5">
             {belumDinilai.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"
+                className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
                     <span className="text-xs font-semibold text-blue-600">
                       PENGADUAN #{item.id}
                     </span>
-                    <h3 className="mt-1 text-lg font-bold text-slate-900">
+
+                    <h3 className="mt-1 break-words text-base font-bold text-slate-900 sm:text-lg">
                       {item.judul}
                     </h3>
-                    <p className="mt-2 text-sm text-slate-500">
+
+                    <p className="mt-2 break-words text-sm text-slate-500">
                       {item.nama_gedung} · {item.nama_ruangan}
                     </p>
+
                     <p className="mt-1 text-xs text-slate-400">
                       {item.nama_kategori}
                     </p>
                   </div>
 
-                  <span className="rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
+                  <span className="w-fit shrink-0 rounded-full bg-green-100 px-3 py-1.5 text-xs font-bold text-green-700">
                     Selesai
                   </span>
                 </div>
 
-                <div className="mt-6 border-t border-slate-100 pt-5">
-                  <p className="text-sm font-semibold text-slate-700">
+                <div className="mt-5 border-t border-slate-100 pt-5 sm:mt-6">
+                  <p className="text-sm font-semibold leading-6 text-slate-700">
                     Bagaimana penilaian kamu terhadap pelayanan admin?
                   </p>
 
-                  <div className="mt-3 flex gap-2">
+                  <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-2">
                     {[1, 2, 3, 4, 5].map((bintang) => (
                       <button
                         key={bintang}
@@ -178,7 +192,8 @@ export default function FormPenilaian() {
                           }))
                         }
                         aria-label={`${bintang} bintang`}
-                        className={`text-3xl transition hover:scale-110 ${
+                        aria-pressed={rating[item.id] === bintang}
+                        className={`flex h-10 w-10 items-center justify-center text-3xl transition hover:scale-110 sm:h-11 sm:w-11 ${
                           bintang <= (rating[item.id] || 0)
                             ? "text-amber-400"
                             : "text-slate-300"
@@ -215,7 +230,7 @@ export default function FormPenilaian() {
                     maxLength={1000}
                     rows={3}
                     placeholder="Bagikan pengalaman atau saran kamu..."
-                    className="mt-2 w-full rounded-xl border border-slate-200 p-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="mt-2 w-full min-w-0 rounded-xl border border-slate-200 p-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                   />
 
                   <div className="mt-2 text-right text-xs text-slate-400">
@@ -223,7 +238,7 @@ export default function FormPenilaian() {
                   </div>
 
                   {pesan[item.id]?.error && (
-                    <p className="mt-3 text-sm text-red-600">
+                    <p className="mt-3 break-words text-sm text-red-600">
                       {pesan[item.id].error}
                     </p>
                   )}
@@ -245,18 +260,20 @@ export default function FormPenilaian() {
         )}
       </section>
 
-      <section>
+      {/* Riwayat Penilaian */}
+      <section className="min-w-0">
         <div className="mb-4">
           <h2 className="text-lg font-bold text-slate-900">
             Riwayat Penilaian
           </h2>
-          <p className="mt-1 text-sm text-slate-500">
+
+          <p className="mt-1 text-sm leading-6 text-slate-500">
             Penilaian yang pernah kamu berikan.
           </p>
         </div>
 
         {sudahDinilai.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 text-center text-sm text-slate-500 sm:p-6">
             Belum ada riwayat penilaian.
           </div>
         ) : (
@@ -264,19 +281,20 @@ export default function FormPenilaian() {
             {sudahDinilai.map((item) => (
               <div
                 key={item.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5"
+                className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <h3 className="font-bold text-slate-800">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-bold text-slate-800">
                       {item.judul}
                     </h3>
-                    <p className="mt-1 text-xs text-slate-500">
+
+                    <p className="mt-1 break-words text-xs text-slate-500">
                       {item.nama_gedung} · {item.nama_ruangan}
                     </p>
                   </div>
 
-                  <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
+                  <span className="w-fit shrink-0 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">
                     Sudah Dinilai
                   </span>
                 </div>
@@ -289,7 +307,7 @@ export default function FormPenilaian() {
                 </div>
 
                 {item.komentar && (
-                  <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
+                  <p className="mt-3 break-words rounded-xl bg-slate-50 p-3 text-sm leading-6 text-slate-600">
                     "{item.komentar}"
                   </p>
                 )}

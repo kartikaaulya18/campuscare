@@ -26,11 +26,11 @@ export default async function GedungPage() {
 
   const user = users[0];
 
-  const gedung = await sql`
-    SELECT id, nama_gedung, lokasi
-    FROM gedung
-    ORDER BY id ASC
-  `;
+ const gedung = await sql`
+  SELECT id, nama_gedung, lokasi, status_ketersediaan
+  FROM gedung
+  ORDER BY id ASC
+`;
 
   return (
     <main className="min-h-screen bg-slate-50">

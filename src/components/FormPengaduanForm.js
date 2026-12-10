@@ -47,6 +47,24 @@ export default function FormPengaduanForm() {
     loadData();
   }, []);
 
+  const ruanganTersedia = ruangan.filter(
+    (item) =>
+      item.status_gedung === "Tersedia" &&
+      item.status_ruangan === "Tersedia"
+  );
+
+  function alasanTidakTersedia(item) {
+    if (item.status_gedung !== "Tersedia") {
+      return `Gedung ${item.status_gedung}`;
+    }
+
+    if (item.status_ruangan !== "Tersedia") {
+      return `Ruangan ${item.status_ruangan}`;
+    }
+
+    return "";
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setLoading(true);
@@ -84,12 +102,12 @@ export default function FormPengaduanForm() {
   }
 
   const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:px-4";
 
   const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
 
   return (
-    <div className="mx-auto max-w-3xl px-5 py-8 sm:px-6 sm:py-10">
+    <div className="mx-auto w-full max-w-3xl px-3 py-6 sm:px-6 sm:py-10">
       <div className="mb-6">
         <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
           Layanan Mahasiswa / Pengaduan
@@ -105,12 +123,12 @@ export default function FormPengaduanForm() {
         </p>
       </div>
 
-      <div className="mb-6 flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4">
+      <div className="mb-6 flex gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 sm:p-4">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 font-bold text-blue-700">
           i
         </div>
 
-        <div>
+        <div className="min-w-0">
           <p className="text-sm font-semibold text-blue-900">
             Sebelum mengirim laporan
           </p>
@@ -123,7 +141,7 @@ export default function FormPengaduanForm() {
       </div>
 
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 px-6 py-5 sm:px-8">
+        <div className="border-b border-slate-100 px-4 py-5 sm:px-8">
           <h2 className="font-bold text-slate-800">
             Formulir Laporan Kerusakan
           </h2>
@@ -133,9 +151,9 @@ export default function FormPengaduanForm() {
           </p>
         </div>
 
-        <div className="p-6 sm:p-8">
+        <div className="p-4 sm:p-8">
           {message && (
-            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+            <div className="mb-5 break-words rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               {message}
             </div>
           )}
@@ -151,16 +169,16 @@ export default function FormPengaduanForm() {
               {/* Lokasi */}
               <div>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
                     01
                   </span>
 
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-sm font-bold text-slate-800">
                       Lokasi Kerusakan
                     </h3>
 
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs leading-5 text-slate-400">
                       Tentukan lokasi fasilitas yang mengalami kerusakan.
                     </p>
                   </div>
@@ -178,12 +196,54 @@ export default function FormPengaduanForm() {
                 >
                   <option value="">Pilih gedung dan ruangan</option>
 
-                  {ruangan.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.nama_gedung} - {item.nama_ruangan}
-                    </option>
-                  ))}
+                  {ruangan.map((item) => {
+                    const tersedia =
+                      item.status_gedung === "Tersedia" &&
+                      item.status_ruangan === "Tersedia";
+
+                    const alasan = alasanTidakTersedia(item);
+
+                    return (
+                      <option
+                        key={item.id}
+                        value={item.id}
+                        disabled={!tersedia}
+                      >
+                        {item.nama_gedung} - {item.nama_ruangan}
+                        {!tersedia ? ` (${alasan})` : ""}
+                      </option>
+                    );
+                  })}
                 </select>
+
+                {ruangan.length > 0 && (
+                  <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 sm:p-4">
+                    <p className="text-xs font-semibold text-slate-700">
+                      Keterangan lokasi:
+                    </p>
+
+                    <p className="text-xs leading-5 text-amber-700">
+                      Sedang Pemeliharaan: sementara tidak dapat dipilih.
+                    </p>
+
+                    <p className="text-xs leading-5 text-red-700">
+                      Tidak Dapat Digunakan: tidak dapat dipilih.
+                    </p>
+                  </div>
+                )}
+
+                {ruangan.length > 0 && ruanganTersedia.length === 0 && (
+                  <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
+                    Saat ini tidak ada gedung atau ruangan yang tersedia untuk
+                    pengaduan.
+                  </p>
+                )}
+
+                {ruangan.length === 0 && (
+                  <p className="mt-3 text-xs text-slate-500">
+                    Belum ada data ruangan yang tersedia.
+                  </p>
+                )}
               </div>
 
               <div className="border-t border-slate-100" />
@@ -191,16 +251,16 @@ export default function FormPengaduanForm() {
               {/* Detail Kerusakan */}
               <div>
                 <div className="mb-4 flex items-center gap-3">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-sm font-bold text-blue-700">
                     02
                   </span>
 
-                  <div>
+                  <div className="min-w-0">
                     <h3 className="text-sm font-bold text-slate-800">
                       Detail Kerusakan
                     </h3>
 
-                    <p className="text-xs text-slate-400">
+                    <p className="text-xs leading-5 text-slate-400">
                       Berikan informasi mengenai fasilitas yang rusak.
                     </p>
                   </div>
@@ -289,7 +349,7 @@ export default function FormPengaduanForm() {
                       <option value="Tinggi">Tinggi</option>
                     </select>
 
-                    <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-4">
+                    <div className="mt-3 space-y-2 rounded-xl bg-slate-50 p-3 sm:p-4">
                       <p className="text-xs font-semibold text-slate-700">
                         Panduan menentukan prioritas:
                       </p>
@@ -330,7 +390,7 @@ export default function FormPengaduanForm() {
                     type="submit"
                     disabled={
                       loading ||
-                      ruangan.length === 0 ||
+                      ruanganTersedia.length === 0 ||
                       kategori.length === 0
                     }
                     className="w-full rounded-xl bg-blue-700 px-5 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-1"

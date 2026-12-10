@@ -34,10 +34,8 @@ export default async function PenilaianPage() {
         role={session.role}
       />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-5 py-10 sm:px-6">
-
-
-        <div className="mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-7 text-white sm:p-9">
+      <main className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-3 py-6 sm:px-6 sm:py-10">
+        <div className="mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 p-5 text-white sm:mb-8 sm:p-9">
           <span className="text-xs font-semibold tracking-wider text-blue-100">
             CAMPUSCARE STUDENT PORTAL
           </span>
@@ -52,7 +50,7 @@ export default async function PenilaianPage() {
             pengalaman kamu.
           </p>
 
-          <div className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/15 px-4 py-2 text-xs font-medium text-white">
+          <div className="mt-5 inline-flex max-w-full flex-wrap items-center gap-2 rounded-xl bg-white/15 px-3 py-2 text-xs font-medium leading-5 text-white sm:rounded-full sm:px-4">
             <span className="text-amber-300">★</span>
             Penilaian hanya dapat diberikan satu kali untuk setiap pengaduan.
           </div>
@@ -61,8 +59,8 @@ export default async function PenilaianPage() {
         <FormPenilaian />
       </main>
 
-      <footer className="mt-12 bg-slate-900 text-slate-300">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-6 md:grid-cols-2">
+      <footer className="mt-8 bg-slate-900 text-slate-300 sm:mt-12">
+        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-2">
           <div>
             <h3 className="text-xl font-extrabold text-white">
               Campus<span className="text-blue-400">Care</span>
@@ -86,19 +84,28 @@ export default async function PenilaianPage() {
 
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link href="/mahasiswa/panduan-pengaduan" className="transition hover:text-cyan-300">
+                <Link
+                  href="/mahasiswa/panduan-pengaduan"
+                  className="transition hover:text-cyan-300"
+                >
                   Cara Membuat Pengaduan
                 </Link>
               </li>
 
               <li>
-                <Link href="/mahasiswa/panduan-status" className="transition hover:text-cyan-300">
+                <Link
+                  href="/mahasiswa/panduan-status"
+                  className="transition hover:text-cyan-300"
+                >
                   Melihat Status Laporan
                 </Link>
               </li>
 
               <li>
-                <Link href="/mahasiswa/penilaian" className="text-cyan-300">
+                <Link
+                  href="/mahasiswa/penilaian"
+                  className="text-cyan-300"
+                >
                   Berikan Penilaian ★
                 </Link>
               </li>
@@ -106,7 +113,7 @@ export default async function PenilaianPage() {
           </div>
         </div>
 
-        <div className="border-t border-slate-800 px-5 py-5 text-center text-xs text-slate-500">
+        <div className="border-t border-slate-800 px-4 py-5 text-center text-xs text-slate-500">
           © {new Date().getFullYear()} CampusCare. All rights reserved.
         </div>
       </footer>

@@ -20,9 +20,7 @@ export default async function AdminDashboard({ searchParams }) {
     LIMIT 1
   `;
 
-  if (users.length === 0) {
-    redirect("/");
-  }
+  if (users.length === 0) redirect("/");
 
   const user = users[0];
 
@@ -54,7 +52,41 @@ export default async function AdminDashboard({ searchParams }) {
       p.created_at DESC
   `;
 
-  // Mengambil pilihan filter dari URL
+// DATA PEMELIHARAAN
+const daftarPemeliharaan = await sql`
+  SELECT
+    p.id,
+    p.judul,
+    p.keterangan,
+    p.tanggal_mulai::text AS tanggal_mulai,
+    p.tanggal_selesai::text AS tanggal_selesai,
+    p.status,
+    g.nama_gedung,
+    r.nama_ruangan,
+    CASE
+      WHEN CURRENT_DATE < p.tanggal_mulai THEN 'Terjadwal'
+      WHEN CURRENT_DATE BETWEEN p.tanggal_mulai AND p.tanggal_selesai
+        THEN 'Berlangsung'
+      ELSE 'Selesai'
+    END AS status_tampilan
+  FROM pemeliharaan p
+  JOIN gedung g ON p.gedung_id = g.id
+  LEFT JOIN ruangan r ON p.ruangan_id = r.id
+  WHERE p.status != 'Selesai'
+    AND p.tanggal_selesai >= CURRENT_DATE
+  ORDER BY p.tanggal_mulai ASC
+`;
+
+  const totalPemeliharaan = daftarPemeliharaan.length;
+
+  const pemeliharaanBerlangsung = daftarPemeliharaan.filter(
+    (item) => item.status_tampilan === "Berlangsung"
+  ).length;
+
+  const pemeliharaanTerjadwal = daftarPemeliharaan.filter(
+    (item) => item.status_tampilan === "Terjadwal"
+  ).length;
+
   const params = await searchParams;
 
   const filterStatus = params?.status || "Semua";
@@ -62,7 +94,6 @@ export default async function AdminDashboard({ searchParams }) {
   const filterGedung = params?.gedung || "Semua";
   const filterKategori = params?.kategori || "Semua";
 
-  // Mengambil pilihan gedung dan kategori yang tersedia
   const daftarGedung = [
     ...new Set(pengaduan.map((item) => item.nama_gedung)),
   ].sort();
@@ -71,7 +102,6 @@ export default async function AdminDashboard({ searchParams }) {
     ...new Set(pengaduan.map((item) => item.nama_kategori)),
   ].sort();
 
-  // Memfilter daftar pengaduan
   const pengaduanTampil = pengaduan.filter((item) => {
     const cocokStatus =
       filterStatus === "Semua" || item.status === filterStatus;
@@ -95,7 +125,6 @@ export default async function AdminDashboard({ searchParams }) {
     );
   });
 
-  // Pagination pengaduan
   const perHalaman = 2;
   const totalHalaman = Math.max(
     1,
@@ -115,7 +144,6 @@ export default async function AdminDashboard({ searchParams }) {
     awal + perHalaman
   );
 
-  // Mempertahankan filter saat pindah halaman
   const queryFilter = new URLSearchParams();
 
   if (filterStatus !== "Semua") {
@@ -171,6 +199,7 @@ export default async function AdminDashboard({ searchParams }) {
       day: "numeric",
       month: "long",
       year: "numeric",
+      timeZone: "UTC",
     });
   }
 
@@ -213,6 +242,7 @@ export default async function AdminDashboard({ searchParams }) {
       keterangan: "Seluruh laporan masuk",
       icon: "▤",
       warna: "bg-blue-50 text-blue-700",
+      garis: "bg-blue-600",
     },
     {
       label: "Belum Ditangani",
@@ -220,6 +250,7 @@ export default async function AdminDashboard({ searchParams }) {
       keterangan: "Menunggu penanganan",
       icon: "◷",
       warna: "bg-amber-50 text-amber-700",
+      garis: "bg-amber-500",
     },
     {
       label: "Sedang Diproses",
@@ -227,6 +258,7 @@ export default async function AdminDashboard({ searchParams }) {
       keterangan: "Dalam penanganan admin",
       icon: "↻",
       warna: "bg-violet-50 text-violet-700",
+      garis: "bg-violet-600",
     },
     {
       label: "Pengaduan Selesai",
@@ -234,6 +266,7 @@ export default async function AdminDashboard({ searchParams }) {
       keterangan: "Laporan telah diselesaikan",
       icon: "✓",
       warna: "bg-emerald-50 text-emerald-700",
+      garis: "bg-emerald-500",
     },
   ];
 
@@ -243,59 +276,88 @@ export default async function AdminDashboard({ searchParams }) {
       nomor: "01",
       judul: "Data Gedung",
       deskripsi: "Kelola daftar gedung kampus.",
+      icon: "▦",
     },
     {
       href: "/admin/ruangan",
       nomor: "02",
       judul: "Data Ruangan",
       deskripsi: "Kelola ruangan setiap gedung.",
+      icon: "▤",
     },
     {
       href: "/admin/kategori",
       nomor: "03",
       judul: "Kategori Kerusakan",
       deskripsi: "Kelola jenis kerusakan fasilitas.",
+      icon: "⚙",
+    },
+    {
+      href: "/admin/pengumuman",
+      nomor: "04",
+      judul: "Pengumuman",
+      deskripsi: "Buat dan kelola informasi untuk mahasiswa.",
+      icon: "▣",
+    },
+    {
+      href: "/admin/pemeliharaan",
+      nomor: "05",
+      judul: "Jadwal Pemeliharaan",
+      deskripsi: "Atur jadwal pemeliharaan gedung dan ruangan.",
+      icon: "◷",
     },
   ];
 
   return (
-    <main className="min-h-screen bg-slate-50">
+    <main className="min-h-screen bg-[#f5f8fc]">
       <Header
         nama={user.nama}
         email={user.email}
         role={session.role}
       />
 
-      <div className="mx-auto max-w-7xl px-5 py-8 sm:px-8 lg:py-10">
-        {/* Sambutan */}
-        <section className="relative mb-8 overflow-hidden rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-blue-800 px-7 py-8 text-white shadow-lg sm:px-10">
-          <div className="relative z-10">
-            <p className="mb-2 text-sm font-medium text-blue-200">
-              CAMPUSCARE / ADMINISTRATOR
-            </p>
+      <div className="mx-auto max-w-7xl px-5 py-7 sm:px-8 lg:py-9">
 
-            <h1 className="text-2xl font-bold sm:text-3xl">
+        {/* Sambutan Admin */}
+        <section className="relative mb-8 overflow-hidden rounded-3xl bg-gradient-to-r from-[#102544] via-[#153968] to-[#1761a9] px-7 py-8 text-white shadow-md sm:px-10 sm:py-10">
+          <div className="relative z-10 max-w-2xl">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold tracking-wide text-blue-100">
+              <span className="h-2 w-2 rounded-full bg-cyan-300" />
+              ADMINISTRATOR PORTAL
+            </div>
+
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               Selamat datang, {user.nama}!
             </h1>
 
-            <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
-              Pantau laporan kerusakan dan kelola fasilitas kampus
-              melalui satu dashboard.
+            <p className="mt-3 max-w-xl text-sm leading-7 text-blue-100 sm:text-base">
+              Pantau laporan kerusakan dan kelola data kampus
+              melalui satu dashboard CampusCare.
             </p>
+
+            <Link
+              href="#pengelolaan-pengaduan"
+              className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-900 shadow-sm transition hover:bg-blue-50"
+            >
+              Kelola Pengaduan
+              <span>→</span>
+            </Link>
           </div>
 
-          <div className="pointer-events-none absolute -right-10 -top-20 h-64 w-64 rounded-full border-[35px] border-white/5" />
-
-          <div className="pointer-events-none absolute -bottom-28 right-28 h-64 w-64 rounded-full border-[35px] border-white/5" />
+          <div className="pointer-events-none absolute -right-12 -top-24 h-72 w-72 rounded-full border-[38px] border-white/5" />
+          <div className="pointer-events-none absolute -bottom-36 right-52 h-72 w-72 rounded-full border-[38px] border-white/5" />
+          <div className="pointer-events-none absolute bottom-0 right-0 h-40 w-1/3 bg-gradient-to-l from-cyan-300/10 to-transparent" />
         </section>
 
         {/* Statistik Pengaduan */}
         <section className="mb-9">
           <div className="mb-5">
-            <h2 className="text-lg font-bold text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+              Ringkasan
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-slate-800">
               Ringkasan Pengaduan
             </h2>
-
             <p className="mt-1 text-sm text-slate-500">
               Informasi terbaru mengenai laporan fasilitas kampus.
             </p>
@@ -305,21 +367,21 @@ export default async function AdminDashboard({ searchParams }) {
             {statistik.map((item) => (
               <div
                 key={item.label}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md"
+                className="relative overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-md"
               >
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-medium text-slate-500">
+                <div className={`absolute left-0 top-0 h-full w-1 ${item.garis}`} />
+
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-slate-600">
                     {item.label}
                   </p>
 
-                  <div
-                    className={`flex h-11 w-11 items-center justify-center rounded-xl text-xl font-bold ${item.warna}`}
-                  >
+                  <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${item.warna}`}>
                     {item.icon}
                   </div>
                 </div>
 
-                <h3 className="mt-5 text-3xl font-bold text-slate-900">
+                <h3 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900">
                   {item.jumlah}
                 </h3>
 
@@ -334,53 +396,64 @@ export default async function AdminDashboard({ searchParams }) {
         {/* Monitoring Prioritas */}
         <section className="mb-9">
           <div className="mb-5">
-            <h2 className="text-lg font-bold text-slate-800">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+              Tingkat Urgensi
+            </p>
+            <h2 className="mt-1 text-xl font-bold text-slate-800">
               Monitoring Prioritas Kerusakan
             </h2>
-
             <p className="mt-1 text-sm text-slate-500">
               Pantau tingkat urgensi laporan kerusakan fasilitas kampus.
             </p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="rounded-2xl border border-red-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Prioritas Tinggi
-              </p>
-
-              <h3 className="mt-3 text-3xl font-bold text-red-600">
+            <div className="rounded-2xl border border-red-100 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-600">
+                  Prioritas Tinggi
+                </span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-50 text-lg text-red-600">
+                  !
+                </span>
+              </div>
+              <h3 className="mt-4 text-3xl font-extrabold text-red-600">
                 {prioritasTinggi}
               </h3>
-
               <p className="mt-1 text-xs text-slate-400">
                 Membutuhkan penanganan segera
               </p>
             </div>
 
-            <div className="rounded-2xl border border-amber-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Prioritas Sedang
-              </p>
-
-              <h3 className="mt-3 text-3xl font-bold text-amber-600">
+            <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-600">
+                  Prioritas Sedang
+                </span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-50 text-lg text-amber-600">
+                  ◷
+                </span>
+              </div>
+              <h3 className="mt-4 text-3xl font-extrabold text-amber-600">
                 {prioritasSedang}
               </h3>
-
               <p className="mt-1 text-xs text-slate-400">
                 Mengganggu aktivitas kampus
               </p>
             </div>
 
-            <div className="rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
-              <p className="text-sm font-medium text-slate-500">
-                Prioritas Rendah
-              </p>
-
-              <h3 className="mt-3 text-3xl font-bold text-emerald-600">
+            <div className="rounded-2xl border border-emerald-100 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-semibold text-slate-600">
+                  Prioritas Rendah
+                </span>
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-lg text-emerald-600">
+                  ✓
+                </span>
+              </div>
+              <h3 className="mt-4 text-3xl font-extrabold text-emerald-600">
                 {prioritasRendah}
               </h3>
-
               <p className="mt-1 text-xs text-slate-400">
                 Kerusakan ringan
               </p>
@@ -388,113 +461,224 @@ export default async function AdminDashboard({ searchParams }) {
           </div>
         </section>
 
+        {/* Monitoring Pemeliharaan */}
+        <section className="mb-9">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
+                Pemeliharaan Kampus
+              </p>
+              <h2 className="mt-1 text-xl font-bold text-slate-800">
+                Monitoring Pemeliharaan
+              </h2>
+              <p className="mt-1 text-sm text-slate-500">
+                Pantau jadwal pemeliharaan gedung dan ruangan kampus.
+              </p>
+            </div>
+
+            <Link
+              href="/admin/pemeliharaan"
+              className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+            >
+              Kelola Jadwal →
+            </Link>
+          </div>
+
+          <div className="mb-5 grid gap-4 sm:grid-cols-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-slate-600">
+                Total Jadwal Aktif dan Mendatang
+              </p>
+              <h3 className="mt-3 text-3xl font-extrabold text-slate-800">
+                {totalPemeliharaan}
+              </h3>
+            </div>
+
+            <div className="rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-slate-600">
+                Sedang Berlangsung
+              </p>
+              <h3 className="mt-3 text-3xl font-extrabold text-amber-600">
+                {pemeliharaanBerlangsung}
+              </h3>
+            </div>
+
+            <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+              <p className="text-sm font-semibold text-slate-600">
+                Belum Dimulai
+              </p>
+              <h3 className="mt-3 text-3xl font-extrabold text-blue-600">
+                {pemeliharaanTerjadwal}
+              </h3>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+            {daftarPemeliharaan.length === 0 ? (
+              <div className="py-8 text-center">
+                <p className="font-semibold text-slate-700">
+                  Belum ada jadwal pemeliharaan aktif atau mendatang.
+                </p>
+                <p className="mt-1 text-sm text-slate-500">
+                  Jadwal yang sudah selesai tidak ditampilkan di sini.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {daftarPemeliharaan.map((item) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200 p-4"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-3">
+                      <div>
+                        <h3 className="font-bold text-slate-800">
+                          {item.judul}
+                        </h3>
+                        <p className="mt-1 text-sm text-slate-500">
+                          {item.nama_gedung}
+                          {item.nama_ruangan
+                            ? ` - ${item.nama_ruangan}`
+                            : " - Seluruh Gedung"}
+                        </p>
+                      </div>
+
+                      <span
+                        className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                          item.status_tampilan === "Berlangsung"
+                            ? "bg-amber-100 text-amber-700"
+                            : "bg-blue-100 text-blue-700"
+                        }`}
+                      >
+                        {item.status_tampilan}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 text-sm leading-6 text-slate-600">
+                      {item.keterangan}
+                    </p>
+
+                    <p className="mt-3 text-xs text-slate-500">
+                      {formatTanggal(item.tanggal_mulai)}
+                      {" — "}
+                      {formatTanggal(item.tanggal_selesai)}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
+
         {/* Data Master */}
-        <section className="mb-9 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
+        <section className="mb-9 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
           <div className="mb-6">
-            <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
               Pengaturan Sistem
             </p>
-
-            <h2 className="mt-1 text-lg font-bold text-slate-800">
+            <h2 className="mt-1 text-xl font-bold text-slate-800">
               Data Master
             </h2>
-
             <p className="mt-1 text-sm text-slate-500">
-              Kelola data dasar yang digunakan dalam pengaduan fasilitas.
+              Kelola data dasar yang digunakan dalam pengaduan.
             </p>
           </div>
 
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {menuMaster.map((menu) => (
               <Link
                 key={menu.href}
                 href={menu.href}
-                className="group rounded-xl border border-slate-200 p-5 transition hover:border-blue-300 hover:bg-blue-50/60"
+                className="group rounded-2xl border border-slate-200 p-5 transition duration-200 hover:border-blue-300 hover:bg-blue-50/50 hover:shadow-sm"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold tracking-wider text-blue-700">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl font-bold text-blue-700 transition group-hover:bg-blue-100">
+                    {menu.icon}
+                  </div>
+                  <span className="text-xs font-bold tracking-wider text-slate-400">
                     {menu.nomor}
-                  </span>
-
-                  <span className="text-lg text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-700">
-                    →
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-semibold text-slate-800">
+                <h3 className="mt-5 font-bold text-slate-800 group-hover:text-blue-700">
                   {menu.judul}
                 </h3>
 
-                <p className="mt-2 text-sm leading-5 text-slate-500">
+                <p className="mt-2 text-sm leading-6 text-slate-500">
                   {menu.deskripsi}
                 </p>
+
+                <div className="mt-4 flex items-center gap-2 text-sm font-semibold text-blue-700">
+                  Kelola data
+                  <span className="transition group-hover:translate-x-1">→</span>
+                </div>
               </Link>
             ))}
           </div>
         </section>
 
         {/* Evaluasi Pelayanan */}
-        <section className="mb-9 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <section className="mb-9 flex flex-col justify-between gap-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:p-7">
+          <div className="flex items-start gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-xl text-amber-600">
+              ★
+            </div>
+
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
                 Evaluasi Layanan
               </p>
-
-              <h2 className="mt-1 text-lg font-bold text-slate-800">
+              <h2 className="mt-1 text-xl font-bold text-slate-800">
                 Evaluasi & Penilaian
               </h2>
-
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 max-w-xl text-sm leading-6 text-slate-500">
                 Lihat penilaian dan masukan mahasiswa terhadap pelayanan pengaduan.
               </p>
             </div>
-
-            <Link
-              href="/admin/penilaian"
-              className="inline-flex w-fit items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
-            >
-              Lihat Penilaian
-            </Link>
           </div>
+
+          <Link
+            href="/admin/penilaian"
+            className="inline-flex w-fit shrink-0 items-center gap-2 rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
+          >
+            Lihat Penilaian
+            <span>→</span>
+          </Link>
         </section>
 
-        {/* Daftar Pengaduan */}
+        {/* Pengelolaan Pengaduan */}
         <section
           id="pengelolaan-pengaduan"
-          className="scroll-mt-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-7"
+          className="scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7"
         >
-          <div className="flex flex-col justify-between gap-3 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
+          <div className="flex flex-col justify-between gap-4 border-b border-slate-100 pb-5 sm:flex-row sm:items-center">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-blue-700">
+              <p className="text-xs font-bold uppercase tracking-wider text-blue-700">
                 Manajemen Laporan
               </p>
-
-              <h2 className="mt-1 text-lg font-bold text-slate-800">
+              <h2 className="mt-1 text-xl font-bold text-slate-800">
                 Pengelolaan Pengaduan
               </h2>
-
               <p className="mt-1 text-sm text-slate-500">
                 Daftar laporan kerusakan fasilitas dari mahasiswa.
               </p>
             </div>
 
-            <span className="w-fit rounded-full bg-blue-50 px-4 py-2 text-sm font-semibold text-blue-700">
+            <span className="w-fit rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-700">
               {totalPengaduan} Laporan
             </span>
           </div>
 
-          {/* Filter Pengaduan */}
+          {/* Filter */}
           <form
             method="GET"
             action="/admin"
-            className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5"
+            className="mt-6 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5"
           >
             <div className="mb-4">
-              <h3 className="font-semibold text-slate-800">
+              <h3 className="font-bold text-slate-800">
                 Filter Pengaduan
               </h3>
-
               <p className="mt-1 text-xs text-slate-500">
                 Pilih kriteria untuk menyaring daftar laporan.
               </p>
@@ -502,18 +686,14 @@ export default async function AdminDashboard({ searchParams }) {
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
-                <label
-                  htmlFor="status"
-                  className="mb-2 block text-sm font-medium text-slate-600"
-                >
+                <label htmlFor="status" className="mb-2 block text-sm font-semibold text-slate-600">
                   Status
                 </label>
-
                 <select
                   id="status"
                   name="status"
                   defaultValue={filterStatus}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Status</option>
                   <option value="Baru">Baru</option>
@@ -523,18 +703,14 @@ export default async function AdminDashboard({ searchParams }) {
               </div>
 
               <div>
-                <label
-                  htmlFor="prioritas"
-                  className="mb-2 block text-sm font-medium text-slate-600"
-                >
+                <label htmlFor="prioritas" className="mb-2 block text-sm font-semibold text-slate-600">
                   Prioritas
                 </label>
-
                 <select
                   id="prioritas"
                   name="prioritas"
                   defaultValue={filterPrioritas}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Prioritas</option>
                   <option value="Tinggi">Tinggi</option>
@@ -544,21 +720,16 @@ export default async function AdminDashboard({ searchParams }) {
               </div>
 
               <div>
-                <label
-                  htmlFor="gedung"
-                  className="mb-2 block text-sm font-medium text-slate-600"
-                >
+                <label htmlFor="gedung" className="mb-2 block text-sm font-semibold text-slate-600">
                   Gedung
                 </label>
-
                 <select
                   id="gedung"
                   name="gedung"
                   defaultValue={filterGedung}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Gedung</option>
-
                   {daftarGedung.map((gedung) => (
                     <option key={gedung} value={gedung}>
                       {gedung}
@@ -568,21 +739,16 @@ export default async function AdminDashboard({ searchParams }) {
               </div>
 
               <div>
-                <label
-                  htmlFor="kategori"
-                  className="mb-2 block text-sm font-medium text-slate-600"
-                >
+                <label htmlFor="kategori" className="mb-2 block text-sm font-semibold text-slate-600">
                   Kategori Kerusakan
                 </label>
-
                 <select
                   id="kategori"
                   name="kategori"
                   defaultValue={filterKategori}
-                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                 >
                   <option value="Semua">Semua Kategori</option>
-
                   {daftarKategori.map((kategori) => (
                     <option key={kategori} value={kategori}>
                       {kategori}
@@ -592,17 +758,17 @@ export default async function AdminDashboard({ searchParams }) {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-3">
               <button
                 type="submit"
-                className="rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+                className="rounded-xl bg-blue-700 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-800"
               >
                 Terapkan Filter
               </button>
 
               <Link
                 href="/admin"
-                className="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
+                className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
               >
                 Reset Filter
               </Link>
@@ -610,7 +776,7 @@ export default async function AdminDashboard({ searchParams }) {
           </form>
 
           {/* Hasil Pengaduan */}
-          <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-medium text-slate-600">
               Menampilkan{" "}
               {pengaduanTampil.length === 0 ? 0 : awal + 1}
@@ -621,29 +787,25 @@ export default async function AdminDashboard({ searchParams }) {
           </div>
 
           {pengaduan.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-blue-50 text-2xl text-blue-700">
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-14 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-2xl text-blue-700">
                 ▤
               </div>
-
-              <p className="mt-4 font-semibold text-slate-700">
+              <p className="mt-4 font-bold text-slate-700">
                 Belum ada pengaduan masuk
               </p>
-
               <p className="mt-1 text-sm text-slate-500">
                 Laporan mahasiswa akan muncul di bagian ini.
               </p>
             </div>
           ) : pengaduanTampil.length === 0 ? (
-            <div className="mt-6 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-5 py-12 text-center">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 text-2xl text-amber-600">
+            <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-5 py-14 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-2xl text-amber-600">
                 ⌕
               </div>
-
-              <p className="mt-4 font-semibold text-slate-700">
+              <p className="mt-4 font-bold text-slate-700">
                 Tidak ada laporan yang sesuai
               </p>
-
               <p className="mt-1 text-sm text-slate-500">
                 Coba ubah kriteria filter atau tekan Reset Filter.
               </p>
@@ -653,29 +815,25 @@ export default async function AdminDashboard({ searchParams }) {
               {pengaduanPerHalaman.map((item) => (
                 <article
                   key={item.id}
-                  className="rounded-xl border border-slate-200 p-5 transition hover:border-blue-200 hover:shadow-sm sm:p-6"
+                  className="rounded-2xl border border-slate-200 p-5 transition hover:border-blue-200 hover:shadow-sm sm:p-6"
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div className="min-w-0">
-                      <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold text-slate-400">
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-bold text-slate-400">
                           LAPORAN #{item.id}
                         </span>
 
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaStatus(item.status)}`}
-                        >
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaStatus(item.status)}`}>
                           {item.status}
                         </span>
 
-                        <span
-                          className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaPrioritas(item.prioritas || "Sedang")}`}
-                        >
+                        <span className={`rounded-full px-3 py-1 text-xs font-semibold ${warnaPrioritas(item.prioritas || "Sedang")}`}>
                           Prioritas {item.prioritas || "Sedang"}
                         </span>
                       </div>
 
-                      <h3 className="text-base font-bold text-slate-800">
+                      <h3 className="text-lg font-bold text-slate-800">
                         {item.judul}
                       </h3>
 
@@ -685,44 +843,40 @@ export default async function AdminDashboard({ searchParams }) {
                     </div>
                   </div>
 
-                  <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm sm:grid-cols-3">
+                  <div className="mt-5 grid gap-4 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-medium text-slate-400">
                         Nama Pelapor
                       </p>
-
-                      <p className="mt-1 font-medium text-slate-700">
+                      <p className="mt-1 text-sm font-semibold text-slate-700">
                         {item.nama_mahasiswa}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-medium text-slate-400">
                         Kategori
                       </p>
-
-                      <p className="mt-1 font-medium text-slate-700">
+                      <p className="mt-1 text-sm font-semibold text-slate-700">
                         {item.nama_kategori}
                       </p>
                     </div>
 
                     <div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs font-medium text-slate-400">
                         Tanggal Laporan
                       </p>
-
-                      <p className="mt-1 font-medium text-slate-700">
+                      <p className="mt-1 text-sm font-semibold text-slate-700">
                         {formatTanggal(item.created_at)}
                       </p>
                     </div>
                   </div>
 
-                  <div className="mt-4">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  <div className="mt-5">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                       Deskripsi Kerusakan
                     </p>
-
-                    <p className="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">
+                    <p className="mt-2 whitespace-pre-line text-sm leading-7 text-slate-600">
                       {item.deskripsi}
                     </p>
                   </div>
@@ -738,8 +892,8 @@ export default async function AdminDashboard({ searchParams }) {
             </div>
           )}
 
-          {/* Tombol Pagination */}
-          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row">
+          {/* Pagination */}
+          <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:flex-row">
             <p className="text-sm text-slate-500">
               Halaman {halamanAktif} dari {totalHalaman}
             </p>
@@ -749,16 +903,16 @@ export default async function AdminDashboard({ searchParams }) {
                 href={linkHalaman(Math.max(halamanAktif - 1, 1))}
                 scroll={false}
                 aria-disabled={halamanAktif === 1}
-                className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                   halamanAktif === 1
                     ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
-                    : "border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
                 ← Sebelumnya
               </Link>
 
-              <span className="text-sm font-semibold text-slate-700">
+              <span className="text-sm font-bold text-slate-700">
                 {halamanAktif} / {totalHalaman}
               </span>
 
@@ -768,10 +922,10 @@ export default async function AdminDashboard({ searchParams }) {
                 )}
                 scroll={false}
                 aria-disabled={halamanAktif === totalHalaman}
-                className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${
+                className={`rounded-xl border px-4 py-2.5 text-sm font-semibold transition ${
                   halamanAktif === totalHalaman
                     ? "pointer-events-none border-slate-200 bg-slate-100 text-slate-400"
-                    : "border-slate-300 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+                    : "border-slate-200 bg-white text-slate-700 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                 }`}
               >
                 Selanjutnya →
@@ -790,8 +944,8 @@ export default async function AdminDashboard({ searchParams }) {
             </h2>
 
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-400">
-              Platform monitoring dan evaluasi pemeliharaan fasilitas kampus.
-              Bantu memastikan setiap laporan kerusakan tercatat dan
+              Platform pengelolaan pengaduan dan kerusakan fasilitas kampus.
+              Bantu memastikan setiap laporan mahasiswa tercatat dan
               mendapatkan penanganan yang tepat.
             </p>
 
@@ -802,35 +956,35 @@ export default async function AdminDashboard({ searchParams }) {
 
           <div>
             <h3 className="font-bold text-white">Manajemen Sistem</h3>
-
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <Link href="/admin" className="transition hover:text-cyan-300">
                   Dashboard Admin
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/gedung" className="transition hover:text-cyan-300">
                   Data Gedung
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/ruangan" className="transition hover:text-cyan-300">
                   Data Ruangan
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/kategori" className="transition hover:text-cyan-300">
                   Kategori Kerusakan
                 </Link>
               </li>
-
               <li>
-                <Link href="/admin/penilaian" className="transition hover:text-cyan-300">
-                  Evaluasi & Penilaian
+                <Link href="/admin/pengumuman" className="transition hover:text-cyan-300">
+                  Pengumuman
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
+                  Jadwal Pemeliharaan
                 </Link>
               </li>
             </ul>
@@ -838,22 +992,14 @@ export default async function AdminDashboard({ searchParams }) {
 
           <div>
             <h3 className="font-bold text-white">Panduan & Bantuan</h3>
-
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link
-                  href="/admin/panduan-pengaduan"
-                  className="transition hover:text-cyan-300"
-                >
+                <Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
                   Panduan Pengaduan
                 </Link>
               </li>
-
               <li>
-                <Link
-                  href="/admin/panduan-data-master"
-                  className="transition hover:text-cyan-300"
-                >
+                <Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
                   Panduan Data Master
                 </Link>
               </li>

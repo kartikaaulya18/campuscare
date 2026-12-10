@@ -2,6 +2,12 @@
 import { sql } from "../../../../lib/db";
 import { getSession } from "../../../../lib/auth";
 
+const STATUS_VALID = [
+  "Tersedia",
+  "Sedang Pemeliharaan",
+  "Tidak Dapat Digunakan",
+];
+
 export async function GET() {
   try {
     const session = await getSession();
@@ -14,7 +20,7 @@ export async function GET() {
     }
 
     const gedung = await sql`
-      SELECT id, nama_gedung, lokasi
+      SELECT id, nama_gedung, lokasi, status_ketersediaan
       FROM gedung
       ORDER BY id ASC
     `;
@@ -61,7 +67,10 @@ export async function POST(request) {
       );
     }
 
-    if (nama_gedung.trim().length > 100 || lokasi.trim().length > 255) {
+    if (
+      nama_gedung.trim().length > 100 ||
+      lokasi.trim().length > 255
+    ) {
       return Response.json(
         { message: "Nama gedung atau lokasi terlalu panjang." },
         { status: 400 }
@@ -71,15 +80,34 @@ export async function POST(request) {
     const hasil = await sql`
       INSERT INTO gedung (nama_gedung, lokasi)
       VALUES (${nama_gedung.trim()}, ${lokasi.trim()})
-      RETURNING id, nama_gedung, lokasi
+      RETURNING id, nama_gedung, lokasi, status_ketersediaan
+    `;
+
+    const gedungBaru = hasil[0];
+
+    await sql`
+      INSERT INTO pengumuman (
+        judul,
+        isi,
+        kategori,
+        sumber
+      )
+      VALUES (
+        ${"Gedung Baru Ditambahkan"},
+        ${`Kampus telah menambahkan gedung baru bernama ${gedungBaru.nama_gedung} yang berlokasi di ${gedungBaru.lokasi}. Silakan cek informasi fasilitas kampus.`},
+        ${"Fasilitas"},
+        ${"Sistem"}
+      )
     `;
 
     return Response.json({
       success: true,
-      message: "Gedung berhasil ditambahkan.",
-      gedung: hasil[0],
+      message: "Gedung berhasil ditambahkan dan pengumuman otomatis dibuat.",
+      gedung: gedungBaru,
     });
   } catch (error) {
+    console.error("Gagal menambahkan gedung:", error);
+
     return Response.json(
       { message: "Gagal menambahkan gedung." },
       { status: 500 }

@@ -2,7 +2,13 @@
 import { sql } from "../../../../../lib/db";
 import { getSession } from "../../../../../lib/auth";
 
-// EDIT GEDUNG
+const STATUS_VALID = [
+  "Tersedia",
+  "Sedang Pemeliharaan",
+  "Tidak Dapat Digunakan",
+];
+
+// EDIT GEDUNG DAN STATUS KETERSEDIAAN
 export async function PUT(request, { params }) {
   try {
     const session = await getSession();
@@ -15,7 +21,8 @@ export async function PUT(request, { params }) {
     }
 
     const { id } = await params;
-    const { nama_gedung, lokasi } = await request.json();
+    const { nama_gedung, lokasi, status_ketersediaan } =
+      await request.json();
 
     if (!/^\d+$/.test(id)) {
       return Response.json(
@@ -36,19 +43,34 @@ export async function PUT(request, { params }) {
       );
     }
 
-    if (nama_gedung.trim().length > 100 || lokasi.trim().length > 255) {
+    if (
+      nama_gedung.trim().length > 100 ||
+      lokasi.trim().length > 255
+    ) {
       return Response.json(
         { message: "Nama gedung atau lokasi terlalu panjang." },
         { status: 400 }
       );
     }
 
+    if (
+      typeof status_ketersediaan !== "string" ||
+      !STATUS_VALID.includes(status_ketersediaan)
+    ) {
+      return Response.json(
+        { message: "Status ketersediaan tidak valid." },
+        { status: 400 }
+      );
+    }
+
     const hasil = await sql`
       UPDATE gedung
-      SET nama_gedung = ${nama_gedung.trim()},
-          lokasi = ${lokasi.trim()}
+      SET
+        nama_gedung = ${nama_gedung.trim()},
+        lokasi = ${lokasi.trim()},
+        status_ketersediaan = ${status_ketersediaan}
       WHERE id = ${id}
-      RETURNING id, nama_gedung, lokasi
+      RETURNING id, nama_gedung, lokasi, status_ketersediaan
     `;
 
     if (hasil.length === 0) {
@@ -60,10 +82,12 @@ export async function PUT(request, { params }) {
 
     return Response.json({
       success: true,
-      message: "Gedung berhasil diperbarui.",
+      message: "Data gedung berhasil diperbarui.",
       gedung: hasil[0],
     });
   } catch (error) {
+    console.error("Gagal memperbarui gedung:", error);
+
     return Response.json(
       { message: "Gagal memperbarui data gedung." },
       { status: 500 }
@@ -110,10 +134,12 @@ export async function DELETE(request, { params }) {
       message: "Gedung berhasil dihapus.",
     });
   } catch (error) {
+    console.error("Gagal menghapus gedung:", error);
+
     return Response.json(
       {
         message:
-          "Gedung tidak dapat dihapus karena masih digunakan oleh data ruangan.",
+          "Gedung tidak dapat dihapus karena masih digunakan oleh data ruangan atau data lainnya.",
       },
       { status: 400 }
     );

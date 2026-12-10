@@ -5,6 +5,41 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
+function CampusLogo() {
+  return (
+    <div className="mx-auto mb-4 flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-blue-600 shadow-lg shadow-blue-200">
+      <svg
+        viewBox="0 0 48 48"
+        fill="none"
+        className="h-11 w-11"
+        aria-hidden="true"
+      >
+        <path
+          d="M9 39V18L24 9L39 18V39H9Z"
+          stroke="white"
+          strokeWidth="2.5"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M18 39V27H30V39M16 21H18M23 21H25M30 21H32"
+          stroke="white"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="35" cy="34" r="9" fill="#22C5D9" />
+        <path
+          d="M31 34L34 37L39 31"
+          stroke="white"
+          strokeWidth="2.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
+  );
+}
+
 export default function Home() {
   const router = useRouter();
 
@@ -58,9 +93,7 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-5 py-10">
       <div className="mb-8 text-center">
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-3xl font-bold text-white shadow-lg shadow-blue-200">
-          C
-        </div>
+        <CampusLogo />
 
         <h1 className="text-3xl font-bold text-slate-800">
           CampusCare

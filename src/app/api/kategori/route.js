@@ -25,6 +25,8 @@ export async function GET() {
       kategori,
     });
   } catch (error) {
+    console.error("Gagal mengambil data kategori:", error);
+
     return Response.json(
       { message: "Gagal mengambil data kategori." },
       { status: 500 }
@@ -63,18 +65,39 @@ export async function POST(request) {
       );
     }
 
+    // Simpan kategori baru
     const hasil = await sql`
       INSERT INTO kategori_kerusakan (nama_kategori)
       VALUES (${nama_kategori.trim()})
       RETURNING id, nama_kategori
     `;
 
+    const kategoriBaru = hasil[0];
+
+    // Buat pengumuman otomatis
+    await sql`
+      INSERT INTO pengumuman (
+        judul,
+        isi,
+        kategori,
+        sumber
+      )
+      VALUES (
+        ${"Kategori Kerusakan Baru Tersedia"},
+        ${`Kategori kerusakan baru "${kategoriBaru.nama_kategori}" telah ditambahkan. Mahasiswa dapat menggunakan kategori ini saat membuat laporan pengaduan fasilitas kampus.`},
+        ${"Fasilitas"},
+        ${"Sistem"}
+      )
+    `;
+
     return Response.json({
       success: true,
-      message: "Kategori berhasil ditambahkan.",
-      kategori: hasil[0],
+      message: "Kategori berhasil ditambahkan dan pengumuman otomatis dibuat.",
+      kategori: kategoriBaru,
     });
   } catch (error) {
+    console.error("Gagal menambahkan kategori:", error);
+
     if (error.code === "23505") {
       return Response.json(
         { message: "Kategori tersebut sudah tersedia." },

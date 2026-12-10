@@ -4,17 +4,26 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+const STATUS_VALID = [
+  "Tersedia",
+  "Sedang Pemeliharaan",
+  "Tidak Dapat Digunakan",
+];
+
 export default function FormGedung({ gedung }) {
   const router = useRouter();
 
   const [namaGedung, setNamaGedung] = useState("");
   const [lokasi, setLokasi] = useState("");
+  const [statusKetersediaan, setStatusKetersediaan] =
+    useState("Tersedia");
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(false);
 
   function resetForm() {
     setNamaGedung("");
     setLokasi("");
+    setStatusKetersediaan("Tersedia");
     setEditId(null);
   }
 
@@ -22,6 +31,10 @@ export default function FormGedung({ gedung }) {
     setEditId(item.id);
     setNamaGedung(item.nama_gedung);
     setLokasi(item.lokasi);
+    setStatusKetersediaan(
+      item.status_ketersediaan || "Tersedia"
+    );
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -40,6 +53,7 @@ export default function FormGedung({ gedung }) {
           body: JSON.stringify({
             nama_gedung: namaGedung,
             lokasi,
+            status_ketersediaan: statusKetersediaan,
           }),
         }
       );
@@ -47,7 +61,9 @@ export default function FormGedung({ gedung }) {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Gagal menyimpan data gedung.");
+        throw new Error(
+          result.message || "Gagal menyimpan data gedung."
+        );
       }
 
       alert(result.message);
@@ -61,7 +77,9 @@ export default function FormGedung({ gedung }) {
   }
 
   async function handleDelete(id) {
-    const yakin = window.confirm("Yakin ingin menghapus gedung ini?");
+    const yakin = window.confirm(
+      "Yakin ingin menghapus gedung ini?"
+    );
 
     if (!yakin) return;
 
@@ -73,7 +91,9 @@ export default function FormGedung({ gedung }) {
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(result.message || "Gagal menghapus gedung.");
+        throw new Error(
+          result.message || "Gagal menghapus gedung."
+        );
       }
 
       alert(result.message);
@@ -83,10 +103,27 @@ export default function FormGedung({ gedung }) {
     }
   }
 
+  function warnaStatus(status) {
+    switch (status) {
+      case "Tersedia":
+        return "bg-green-50 text-green-700";
+
+      case "Sedang Pemeliharaan":
+        return "bg-amber-50 text-amber-700";
+
+      case "Tidak Dapat Digunakan":
+        return "bg-red-50 text-red-700";
+
+      default:
+        return "bg-slate-100 text-slate-600";
+    }
+  }
+
   const inputClass =
     "w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100";
 
-  const labelClass = "mb-2 block text-sm font-semibold text-slate-700";
+  const labelClass =
+    "mb-2 block text-sm font-semibold text-slate-700";
 
   return (
     <div className="mt-8 space-y-6">
@@ -103,7 +140,7 @@ export default function FormGedung({ gedung }) {
               </h2>
               <p className="mt-1 text-xs text-slate-500">
                 {editId
-                  ? "Perbarui informasi gedung."
+                  ? "Perbarui informasi dan status gedung."
                   : "Masukkan informasi gedung baru."}
               </p>
             </div>
@@ -141,6 +178,30 @@ export default function FormGedung({ gedung }) {
             />
           </div>
 
+          <div>
+            <label className={labelClass}>
+              Status Ketersediaan{" "}
+              <span className="text-red-500">*</span>
+            </label>
+            <select
+              value={statusKetersediaan}
+              onChange={(e) =>
+                setStatusKetersediaan(e.target.value)
+              }
+              required
+              className={inputClass}
+            >
+              {STATUS_VALID.map((status) => (
+                <option key={status} value={status}>
+                  {status}
+                </option>
+              ))}
+            </select>
+            <p className="mt-2 text-xs text-slate-400">
+              Status ini berlaku untuk keseluruhan gedung.
+            </p>
+          </div>
+
           <div className="border-t border-slate-100 pt-5">
             <p className="mb-4 text-xs text-slate-400">
               <span className="text-red-500">*</span> Wajib diisi
@@ -175,7 +236,9 @@ export default function FormGedung({ gedung }) {
       <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
         <div className="flex flex-col gap-3 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <div>
-            <h2 className="font-bold text-slate-800">Daftar Gedung</h2>
+            <h2 className="font-bold text-slate-800">
+              Daftar Gedung
+            </h2>
             <p className="mt-1 text-xs text-slate-500">
               Informasi seluruh gedung yang terdaftar.
             </p>
@@ -207,44 +270,75 @@ export default function FormGedung({ gedung }) {
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
                   <th className="px-6 py-4 font-semibold">No.</th>
-                  <th className="px-6 py-4 font-semibold">Nama Gedung</th>
-                  <th className="px-6 py-4 font-semibold">Lokasi</th>
-                  <th className="px-6 py-4 text-center font-semibold">Aksi</th>
+                  <th className="px-6 py-4 font-semibold">
+                    Nama Gedung
+                  </th>
+                  <th className="px-6 py-4 font-semibold">
+                    Lokasi
+                  </th>
+                  <th className="px-6 py-4 font-semibold">
+                    Status
+                  </th>
+                  <th className="px-6 py-4 text-center font-semibold">
+                    Aksi
+                  </th>
                 </tr>
               </thead>
+
               <tbody>
-                {gedung.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className="border-b border-slate-100 last:border-0 transition hover:bg-slate-50"
-                  >
-                    <td className="px-6 py-4 text-slate-400">{index + 1}</td>
-                    <td className="px-6 py-4 font-semibold text-slate-800">
-                      {item.nama_gedung}
-                    </td>
-                    <td className="px-6 py-4 text-slate-600">
-                      {item.lokasi}
-                    </td>
-                    <td className="px-6 py-4">
-                      <div className="flex justify-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => mulaiEdit(item)}
-                          className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
+                {gedung.map((item, index) => {
+                  const status =
+                    item.status_ketersediaan || "Tersedia";
+
+                  return (
+                    <tr
+                      key={item.id}
+                      className="border-b border-slate-100 last:border-0 transition hover:bg-slate-50"
+                    >
+                      <td className="px-6 py-4 text-slate-400">
+                        {index + 1}
+                      </td>
+
+                      <td className="px-6 py-4 font-semibold text-slate-800">
+                        {item.nama_gedung}
+                      </td>
+
+                      <td className="px-6 py-4 text-slate-600">
+                        {item.lokasi}
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <span
+                          className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${warnaStatus(
+                            status
+                          )}`}
                         >
-                          Edit
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(item.id)}
-                          className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
-                        >
-                          Hapus
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {status}
+                        </span>
+                      </td>
+
+                      <td className="px-6 py-4">
+                        <div className="flex justify-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => mulaiEdit(item)}
+                            className="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-700 transition hover:bg-amber-100"
+                          >
+                            Edit
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(item.id)}
+                            className="rounded-lg bg-red-50 px-3 py-2 text-xs font-semibold text-red-700 transition hover:bg-red-100"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

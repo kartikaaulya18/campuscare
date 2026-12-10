@@ -15,7 +15,18 @@ export async function PUT(request, { params }) {
     }
 
     const { id } = await params;
-    const { nama_ruangan, gedung_id } = await request.json();
+
+    const {
+      nama_ruangan,
+      gedung_id,
+      status_ketersediaan,
+    } = await request.json();
+
+    const statusValid = [
+      "Tersedia",
+      "Sedang Pemeliharaan",
+      "Tidak Dapat Digunakan",
+    ];
 
     if (!/^\d+$/.test(id)) {
       return Response.json(
@@ -42,12 +53,25 @@ export async function PUT(request, { params }) {
       );
     }
 
+    if (!statusValid.includes(status_ketersediaan)) {
+      return Response.json(
+        { message: "Status ketersediaan tidak valid." },
+        { status: 400 }
+      );
+    }
+
     const hasil = await sql`
       UPDATE ruangan
-      SET nama_ruangan = ${nama_ruangan.trim()},
-          gedung_id = ${gedung_id}
+      SET
+        nama_ruangan = ${nama_ruangan.trim()},
+        gedung_id = ${gedung_id},
+        status_ketersediaan = ${status_ketersediaan}
       WHERE id = ${id}
-      RETURNING id, nama_ruangan, gedung_id
+      RETURNING
+        id,
+        nama_ruangan,
+        gedung_id,
+        status_ketersediaan
     `;
 
     if (hasil.length === 0) {
@@ -63,6 +87,8 @@ export async function PUT(request, { params }) {
       ruangan: hasil[0],
     });
   } catch (error) {
+    console.error("Gagal memperbarui ruangan:", error);
+
     if (error.code === "23505") {
       return Response.json(
         { message: "Nama ruangan tersebut sudah ada di gedung yang dipilih." },
@@ -123,6 +149,8 @@ export async function DELETE(request, { params }) {
       message: "Ruangan berhasil dihapus.",
     });
   } catch (error) {
+    console.error("Gagal menghapus ruangan:", error);
+
     return Response.json(
       {
         message:
