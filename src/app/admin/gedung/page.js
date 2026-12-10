@@ -54,18 +54,20 @@ export default async function GedungPage() {
 
         <FormGedung gedung={gedung} />
       </div>
-            {/* Footer Admin */}
+      {/* Footer Admin */}
       <footer className="mt-10 bg-[#102544] text-slate-300">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
           <div className="lg:col-span-2">
             <h2 className="text-2xl font-extrabold text-white">
               Campus<span className="text-cyan-400">Care</span>
             </h2>
+
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-400">
               Platform pengelolaan pengaduan dan kerusakan fasilitas kampus.
               Bantu memastikan setiap laporan mahasiswa tercatat dan
               mendapatkan penanganan yang tepat.
             </p>
+
             <span className="mt-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300">
               Administrator Portal
             </span>
@@ -94,23 +96,33 @@ export default async function GedungPage() {
                   Kategori Kerusakan
                 </Link>
               </li>
+              <li>
+                <Link href="/admin/pengumuman" className="transition hover:text-cyan-300">
+                  Pengumuman
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
+                  Jadwal Pemeliharaan
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-bold text-white">Panduan & Bantuan</h3>
             <ul className="mt-4 space-y-3 text-sm">
-        <li>
-         <a href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
-              Panduan Pengaduan
-         </a>
-        </li>
-        <li>
-         <a href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
-             Panduan Data Master
-                  </a>
-                </li>          
-             </ul>
+              <li>
+                <Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
+                  Panduan Pengaduan
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
+                  Panduan Data Master
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 

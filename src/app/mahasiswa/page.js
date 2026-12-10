@@ -277,7 +277,7 @@ export default async function MahasiswaDashboard({ searchParams }) {
                 href="/mahasiswa/pengumuman"
                 className="w-fit text-sm font-semibold text-blue-600 transition hover:text-blue-700"
               >
-                Lihat Semua →
+                Lihat Semua
               </Link>
             </div>
 

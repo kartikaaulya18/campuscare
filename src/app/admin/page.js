@@ -340,7 +340,6 @@ const daftarPemeliharaan = await sql`
               className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-blue-900 shadow-sm transition hover:bg-blue-50"
             >
               Kelola Pengaduan
-              <span>→</span>
             </Link>
           </div>
 
@@ -480,7 +479,7 @@ const daftarPemeliharaan = await sql`
               href="/admin/pemeliharaan"
               className="rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
             >
-              Kelola Jadwal →
+              Kelola Jadwal
             </Link>
           </div>
 

@@ -164,11 +164,13 @@ export default async function PanduanPengaduan() {
             <h2 className="text-2xl font-extrabold text-white">
               Campus<span className="text-cyan-400">Care</span>
             </h2>
+
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-400">
-              Platform monitoring dan evaluasi pemeliharaan fasilitas kampus.
+              Platform pengelolaan pengaduan dan kerusakan fasilitas kampus.
               Bantu memastikan setiap laporan mahasiswa tercatat dan
               mendapatkan penanganan yang tepat.
             </p>
+
             <span className="mt-5 inline-flex rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1.5 text-xs font-medium text-cyan-300">
               Administrator Portal
             </span>
@@ -177,26 +179,60 @@ export default async function PanduanPengaduan() {
           <div>
             <h3 className="font-bold text-white">Manajemen Sistem</h3>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link href="/admin" className="transition hover:text-cyan-300">Dashboard Admin</Link></li>
-              <li><Link href="/admin/gedung" className="transition hover:text-cyan-300">Data Gedung</Link></li>
-              <li><Link href="/admin/ruangan" className="transition hover:text-cyan-300">Data Ruangan</Link></li>
-              <li><Link href="/admin/kategori" className="transition hover:text-cyan-300">Kategori Kerusakan</Link></li>
+              <li>
+                <Link href="/admin" className="transition hover:text-cyan-300">
+                  Dashboard Admin
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/gedung" className="transition hover:text-cyan-300">
+                  Data Gedung
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/ruangan" className="transition hover:text-cyan-300">
+                  Data Ruangan
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/kategori" className="transition hover:text-cyan-300">
+                  Kategori Kerusakan
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pengumuman" className="transition hover:text-cyan-300">
+                  Pengumuman
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
+                  Jadwal Pemeliharaan
+                </Link>
+              </li>
             </ul>
           </div>
 
           <div>
             <h3 className="font-bold text-white">Panduan & Bantuan</h3>
             <ul className="mt-4 space-y-3 text-sm">
-              <li><Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">Panduan Pengaduan</Link></li>
-              <li><Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">Panduan Data Master</Link></li>
+              <li>
+                <Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
+                  Panduan Pengaduan
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
+                  Panduan Data Master
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
 
         <div className="border-t border-white/10">
           <div className="mx-auto flex max-w-7xl flex-col gap-2 px-6 py-5 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between lg:px-8">
-            <p>© {new Date().getFullYear()} CampusCare. Seluruh hak cipta dilindungi.</p>
-            <p>Administrator Portal · Monitoring Fasilitas Kampus</p>
+            <p>© 2026 CampusCare. Seluruh hak cipta dilindungi.</p>
+            <p>Administrator Portal · Pengelolaan Fasilitas Kampus</p>
           </div>
         </div>
       </footer>

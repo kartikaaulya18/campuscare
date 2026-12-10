@@ -402,8 +402,8 @@ export default async function AdminPenilaian({ searchParams }) {
             </h2>
 
             <p className="mt-4 max-w-md text-sm leading-7 text-slate-400">
-              Platform monitoring dan evaluasi pemeliharaan fasilitas kampus.
-              Bantu memastikan setiap laporan kerusakan tercatat dan
+              Platform pengelolaan pengaduan dan kerusakan fasilitas kampus.
+              Bantu memastikan setiap laporan mahasiswa tercatat dan
               mendapatkan penanganan yang tepat.
             </p>
 
@@ -413,63 +413,51 @@ export default async function AdminPenilaian({ searchParams }) {
           </div>
 
           <div>
-            <h3 className="font-bold text-white">
-              Manajemen Sistem
-            </h3>
-
+            <h3 className="font-bold text-white">Manajemen Sistem</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
                 <Link href="/admin" className="transition hover:text-cyan-300">
                   Dashboard Admin
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/gedung" className="transition hover:text-cyan-300">
                   Data Gedung
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/ruangan" className="transition hover:text-cyan-300">
                   Data Ruangan
                 </Link>
               </li>
-
               <li>
                 <Link href="/admin/kategori" className="transition hover:text-cyan-300">
                   Kategori Kerusakan
                 </Link>
               </li>
-
               <li>
-                <Link href="/admin/penilaian" className="transition hover:text-cyan-300">
-                  Evaluasi & Penilaian
+                <Link href="/admin/pengumuman" className="transition hover:text-cyan-300">
+                  Pengumuman
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
+                  Jadwal Pemeliharaan
                 </Link>
               </li>
             </ul>
           </div>
 
           <div>
-            <h3 className="font-bold text-white">
-              Panduan & Bantuan
-            </h3>
-
+            <h3 className="font-bold text-white">Panduan & Bantuan</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link
-                  href="/admin/panduan-pengaduan"
-                  className="transition hover:text-cyan-300"
-                >
+                <Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
                   Panduan Pengaduan
                 </Link>
               </li>
-
               <li>
-                <Link
-                  href="/admin/panduan-data-master"
-                  className="transition hover:text-cyan-300"
-                >
+                <Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
                   Panduan Data Master
                 </Link>
               </li>

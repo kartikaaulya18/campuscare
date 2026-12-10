@@ -88,6 +88,7 @@ export default async function PemeliharaanPage() {
         />
       </div>
 
+      {/* Footer Admin */}
       <footer className="mt-10 bg-[#102544] text-slate-300">
         <div className="mx-auto grid max-w-7xl gap-10 px-6 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
           <div className="lg:col-span-2">
@@ -125,13 +126,18 @@ export default async function PemeliharaanPage() {
                 </Link>
               </li>
               <li>
-                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
-                  Jadwal Pemeliharaan
+                <Link href="/admin/kategori" className="transition hover:text-cyan-300">
+                  Kategori Kerusakan
                 </Link>
               </li>
               <li>
-                <Link href="/admin/kategori" className="transition hover:text-cyan-300">
-                  Kategori Kerusakan
+                <Link href="/admin/pengumuman" className="transition hover:text-cyan-300">
+                  Pengumuman
+                </Link>
+              </li>
+              <li>
+                <Link href="/admin/pemeliharaan" className="transition hover:text-cyan-300">
+                  Jadwal Pemeliharaan
                 </Link>
               </li>
             </ul>
@@ -141,14 +147,14 @@ export default async function PemeliharaanPage() {
             <h3 className="font-bold text-white">Panduan & Bantuan</h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <a href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
+                <Link href="/admin/panduan-pengaduan" className="transition hover:text-cyan-300">
                   Panduan Pengaduan
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
+                <Link href="/admin/panduan-data-master" className="transition hover:text-cyan-300">
                   Panduan Data Master
-                </a>
+                </Link>
               </li>
             </ul>
           </div>

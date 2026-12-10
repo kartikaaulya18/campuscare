@@ -171,15 +171,6 @@ export default async function HalamanPengumuman() {
                   <span className="text-amber-400">★</span>
                 </Link>
               </li>
-
-              <li>
-                <Link
-                  href="/mahasiswa/pengumuman"
-                  className="transition hover:text-cyan-300"
-                >
-                  Pengumuman Kampus
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
